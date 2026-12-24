@@ -1525,7 +1525,7 @@ function renderBday1(el){if(!el)return;const t=todayMD();const seen=new Set();
   el.querySelector('b').textContent=list.map(m=>(m.label||'').replace(/^\P{L}+/u,'').trim()).join(', ');
   el.onclick=()=>{location.hash='#c-'+list[0].char}}
 
-{const ap=$('admApple');const go=()=>{location.hash='#admin'};let last=0;ap.addEventListener('click',()=>{const n=Date.now();if(n-last<450){last=0;go()}else last=n});ap.addEventListener('dblclick',e=>e.preventDefault());ap.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
+{const ap=$('admApple');const go=()=>{location.hash='#admin'};let cnt=0,last=0;ap.addEventListener('click',()=>{const n=Date.now();cnt=n-last<500?cnt+1:1;last=n;if(cnt>=3){cnt=0;go()}});ap.addEventListener('dblclick',e=>e.preventDefault());ap.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
 /* ---------- 답변한 질문 (관리자만) ---------- */
 let ansRows=[];
 async function loadAnswered(){if(!S.edit||!window.__gh?.isAdmin())return;try{ansRows=await window.__gh.answered.list()}catch{ansRows=null}renderAnswered()}
