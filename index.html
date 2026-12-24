@@ -1490,7 +1490,7 @@ function renderCal(){if(!$('calGrid'))return;const L=bdList();const first=new Da
     h+=`<div class="cald${wd===0?' su':wd===6?' sa':''}${isT(d)?' today':''}${who.length?' has':''}"><span class="n">${d}</span><div class="cbds${who.length>1?' multi':''}">${who.map(x=>`<button class="cbd" style="--pc:${esc(x.m.pc||'#a8323a')}" data-c="${esc(x.m.char)}" data-fid="${esc(x.m.id)}" title="${esc(x.nm+' · '+x.work)}">${favHtml(x.m)}<span>${esc(x.nm)}</span></button>`).join('')}</div></div>`}
   $('calGrid').innerHTML=h;
   const ml=L.filter(x=>x.mo===calM+1).sort((a,b)=>a.dy-b.dy);
-  $('calList').innerHTML=ml.length?ml.map(x=>`<li class="${isT(x.dy)?'today':''}" style="--pc:${esc(x.m.pc||'#a8323a')}"><button data-c="${esc(x.m.char)}" data-fid="${esc(x.m.id)}">${favHtml(x.m)}<span class="t"><b>${esc(x.nm)}</b><small>${esc(x.work)}</small></span><span class="dd">${x.dy}일</span></button></li>`).join(''):'<li class="mut">이 달에는 생일인 캐릭터가 없어요.</li>'}
+  $('calList').innerHTML=ml.length?ml.map(x=>`<li class="${isT(x.dy)?'today':''}" style="--pc:${esc(x.m.pc||'#a8323a')}"><button data-c="${esc(x.m.char)}" data-fid="${esc(x.m.id)}">${favHtml(x.m)}<span class="t"><b>${esc(x.nm)}</b><small>${x.m.fl?`🌸 ${esc(x.m.fl)} · ${esc(x.m.flm)}`:esc(x.work)}</small></span><span class="dd">${x.dy}일</span></button></li>`).join(''):'<li class="mut">이 달에는 생일인 캐릭터가 없어요.</li>'}
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderCal()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}renderCal()};
 let calAdj=false,fId=null;
