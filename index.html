@@ -194,7 +194,7 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
     </div>
     <aside class="side" hidden><div class="links" id="pLinks"></div></aside>
   </div>
-  <a href="#admin" class="admapple" aria-label="사과 스티커"><svg aria-hidden="true"><use href="#s-apple"/></svg></a>
+  <span class="admapple" id="admApple" role="button" tabindex="0" aria-label="사과 스티커"><svg aria-hidden="true"><use href="#s-apple"/></svg></span>
 </section>
 
 <style>
@@ -1345,6 +1345,7 @@ $('askSend').addEventListener('click',async()=>{
 });
 
 /* ---------- 시작 ---------- */
+{const ap=$('admApple');const go=()=>{location.hash='#admin'};ap.addEventListener('click',go);ap.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
 /* ---------- 답변한 질문 (관리자만) ---------- */
 let ansRows=[];
 async function loadAnswered(){if(!S.edit||!window.__gh?.isAdmin())return;try{ansRows=await window.__gh.answered.list()}catch{ansRows=null}renderAnswered()}
