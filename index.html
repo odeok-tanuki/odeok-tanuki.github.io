@@ -728,7 +728,7 @@ async function flush(){if(busy){flushT=setTimeout(flush,1500);return}if(!dirty&&
     const tree=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:base.tree.sha,tree:entries})});
     const cm=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'사이트 내용 수정',tree:tree.sha,parents:[ref.object.sha]})});
     try{await gh('/git/refs/heads/'+BR,{method:'PATCH',body:JSON.stringify({sha:cm.sha})})}catch(e){if(e.status===422)continue;throw e}
-    for(const[p]of entries)pend.delete(p);dirty=false;break}
+    for(const e of entries)pend.delete(e.path);dirty=false;break}
     if(dirty)throw new Error('conflict');
   }catch(e){window.toast?.(e.code==='notoken'?'관리 탭에서 깃허브 토큰을 먼저 넣어주세요':'저장하지 못했어요. 잠시 뒤 다시 시도해요');flushT=setTimeout(flush,8000)}
   finally{busy=false;status()}}
