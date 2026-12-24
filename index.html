@@ -80,6 +80,8 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .drawbox p{margin:0;font-size:15px;color:var(--snow)}
 .drawbox a{color:var(--snow);font-weight:500}
 .drawbox{padding-bottom:14px}
+.cbds.multi{flex-wrap:nowrap;gap:3px}.cbds.multi .cbd{flex:1 1 0;min-width:0}.cbds.multi .fav{width:38px;height:38px}.cbds.multi .cbd span{font-size:10.5px}
+@media(max-width:640px){.cbds.multi .fav{width:21px;height:21px;box-shadow:0 0 0 1.5px var(--pc,var(--red))}.cbds.multi .cbd span{display:none}.cbds.multi{margin-top:2px}}
 .fav{display:block;flex:none;position:relative;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2.5px var(--pc,var(--red));background:#fff}
 .fav img{position:absolute;display:block;max-width:none}
 .cbd .fav{width:52px;height:52px}.callist .fav{width:46px;height:46px}
@@ -1420,7 +1422,7 @@ function renderCal(){if(!$('calGrid'))return;const L=bdList();const first=new Da
   let h=['일','월','화','수','목','금','토'].map((w,i)=>`<div class="calw${i===0?' su':i===6?' sa':''}">${w}</div>`).join('');
   for(let i=0;i<st;i++)h+='<div class="cald out"></div>';
   for(let d=1;d<=days;d++){const wd=(st+d-1)%7;const who=L.filter(x=>x.mo===calM+1&&x.dy===d);
-    h+=`<div class="cald${wd===0?' su':wd===6?' sa':''}${isT(d)?' today':''}${who.length?' has':''}"><span class="n">${d}</span><div class="cbds">${who.map(x=>`<button class="cbd" style="--pc:${esc(x.m.pc||'#a8323a')}" data-c="${esc(x.m.char)}" data-fid="${esc(x.m.id)}" title="${esc(x.nm+' · '+x.work)}">${favHtml(x.m)}<span>${esc(x.nm)}</span></button>`).join('')}</div></div>`}
+    h+=`<div class="cald${wd===0?' su':wd===6?' sa':''}${isT(d)?' today':''}${who.length?' has':''}"><span class="n">${d}</span><div class="cbds${who.length>1?' multi':''}">${who.map(x=>`<button class="cbd" style="--pc:${esc(x.m.pc||'#a8323a')}" data-c="${esc(x.m.char)}" data-fid="${esc(x.m.id)}" title="${esc(x.nm+' · '+x.work)}">${favHtml(x.m)}<span>${esc(x.nm)}</span></button>`).join('')}</div></div>`}
   $('calGrid').innerHTML=h;
   const ml=L.filter(x=>x.mo===calM+1).sort((a,b)=>a.dy-b.dy);
   $('calList').innerHTML=ml.length?ml.map(x=>`<li class="${isT(x.dy)?'today':''}" style="--pc:${esc(x.m.pc||'#a8323a')}"><button data-c="${esc(x.m.char)}" data-fid="${esc(x.m.id)}">${favHtml(x.m)}<span class="t"><b>${esc(x.nm)}</b><small>${esc(x.work)}</small></span><span class="dd">${x.dy}일</span></button></li>`).join(''):'<li class="mut">이 달에는 생일인 캐릭터가 없어요.</li>'}
