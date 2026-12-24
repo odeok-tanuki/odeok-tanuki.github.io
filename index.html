@@ -734,7 +734,7 @@ async function flush(){if(busy){flushT=setTimeout(flush,1500);return}if(!dirty&&
     entries.push({path:'data.json',mode:'100644',type:'blob',sha:dj.sha});
     const ref=await gh('/git/ref/heads/'+BR);const base=await gh('/git/commits/'+ref.object.sha);
     const tree=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:base.tree.sha,tree:entries})});
-    const cm=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'사이트 내용 수정',tree:tree.sha,parents:[ref.object.sha]})});
+    const cm=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'사이트 내용 수정',tree:tree.sha,parents:[ref.object.sha],author:{name:OWNER,email:OWNER+'@users.noreply.github.com',date:new Date().toISOString()}})});
     try{await gh('/git/refs/heads/'+BR,{method:'PATCH',body:JSON.stringify({sha:cm.sha})})}catch(e){if(e.status===422)continue;throw e}
     for(const e of entries)pend.delete(e.path);dirty=false;break}
     if(dirty)throw new Error('conflict');
