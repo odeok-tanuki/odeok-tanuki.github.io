@@ -80,7 +80,7 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .drawbox p{margin:0;font-size:15px;color:var(--snow)}
 .drawbox a{color:var(--snow);font-weight:500}
 .drawbox{padding-bottom:14px}
-.stk.applink{z-index:30;pointer-events:auto;display:block;cursor:pointer;transition:transform .2s}.stk.applink svg{width:100%;height:100%;display:block}.stk.applink:hover{transform:scale(1.06)}
+.admapple{display:block;width:46px;height:46px;margin:22px 4px 0 auto;rotate:-8deg;filter:drop-shadow(0 4px 5px rgb(60 30 20/.3));transition:transform .2s}.admapple svg{width:100%;height:100%;display:block}.admapple:hover{transform:scale(1.08)}
 .ansh{font:700 16px Hahmlet,serif;margin:26px 0 10px;padding-top:16px;border-top:1px dashed var(--line)}
 .ansd{background:#fff;border-radius:6px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgb(60 30 20/.08)}
 .ansd p{margin:0 0 6px;line-height:1.7;white-space:pre-wrap}.ansd .aq b{color:var(--red)}.ansd .aa b{color:var(--olive)}
@@ -194,6 +194,7 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
     </div>
     <aside class="side" hidden><div class="links" id="pLinks"></div></aside>
   </div>
+  <a href="#admin" class="admapple" aria-label="관리자" title="관리자"><svg aria-hidden="true"><use href="#s-apple"/></svg></a>
 </section>
 
 <style>
@@ -433,7 +434,7 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
 
     </main>
   </div>
-  <a href="#admin" class="stk st-apple applink" aria-label="관리자"><svg aria-hidden="true"><use href="#s-apple"/></svg></a>
+  <svg class="stk st-apple" aria-hidden="true"><use href="#s-apple"/></svg>
   <svg class="stk st-star" aria-hidden="true"><use href="#s-star"/></svg>
   <nav class="idx" aria-label="섹션 탭">
     <a href="#profile" data-v="profile"><span aria-hidden="true">♠</span>프로필</a>
@@ -544,7 +545,7 @@ button.pri:hover{background:#932a32}
   .top{background:rgb(247 240 226/.96);border-bottom:2px dashed var(--line)}
   .top b{font:700 24px Caveat,cursive;color:var(--red)}
   .page{outline:0}
-  .stk.st-star,.stk.st-swirl{display:none}.stk.st-apple{width:52px;height:52px;right:14px;bottom:76px}
+  .stk.st-apple,.stk.st-star,.stk.st-swirl{display:none}
   .bnav{background:var(--red);border-top:2px dashed rgb(255 253 245/.5)}
   .bnav a{color:#fffdf5}.bnav a span{color:#f6d9d3}
   .bnav a[aria-current=page]{background:#7c1f27}
