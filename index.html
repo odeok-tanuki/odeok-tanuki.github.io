@@ -80,6 +80,19 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .drawbox p{margin:0;font-size:15px;color:var(--snow)}
 .drawbox a{color:var(--snow);font-weight:500}
 .drawbox{padding-bottom:14px}
+.bpop{position:fixed;inset:0;z-index:80;background:rgb(30 15 10/.55);display:grid;place-items:center;padding:18px}.bpop[hidden]{display:none}
+.bcard{position:relative;width:min(400px,100%);max-height:90vh;overflow:auto;background:#fffaf0;border-radius:10px;padding:26px 22px 20px;text-align:center;box-shadow:0 24px 50px rgb(0 0 0/.35);outline:2px dashed rgb(168 50 58/.35);outline-offset:-9px;animation:pop .5s}
+.bcard::before{content:"";position:absolute;top:-11px;left:50%;translate:-50%;width:110px;height:22px;rotate:-3deg;background:rgb(184 67 75/.7)}
+.bk{font:700 24px Caveat,cursive;color:var(--olive);margin:0}
+.bcard h3{font:700 21px Hahmlet,serif;margin:2px 0 14px;color:#3a2a22}.bcard h3 b{color:var(--pc,#b3202c)}
+.bimg img{display:block;width:100%;max-height:52vh;object-fit:contain;border-radius:6px;background:#fff;box-shadow:0 6px 14px rgb(60 30 20/.18)}
+.bfaces{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}.bfaces span:only-child .fav{width:150px;height:150px}.bimg .fav{width:118px;height:118px;margin:0 auto;box-shadow:0 0 0 4px var(--pc,var(--red))}
+.btx{white-space:pre-wrap;line-height:1.7;margin:12px 0 0;font-size:14.5px}
+.bcard .acts{display:flex;gap:8px;justify-content:center;margin-top:16px}
+.bx{position:absolute;top:8px;right:10px;min-height:36px;min-width:36px;border:0;background:none;font-size:24px;color:var(--sub)}
+.bconf{position:absolute;inset:0;pointer-events:none;overflow:hidden}.bconf i{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:fall 1.8s ease-in forwards}
+@keyframes fall{to{transform:translateY(560px) rotate(540deg);opacity:0}}
+@media(prefers-reduced-motion:reduce){.bconf i{display:none}}
 .cbds.multi{flex-wrap:nowrap;gap:3px}.cbds.multi .cbd{flex:1 1 0;min-width:0}.cbds.multi .fav{width:38px;height:38px}.cbds.multi .cbd span{font-size:10.5px}
 @media(max-width:640px){.cbds.multi .fav{width:21px;height:21px;box-shadow:0 0 0 1.5px var(--pc,var(--red))}.cbds.multi .cbd span{display:none}.cbds.multi{margin-top:2px}}
 .fav{display:block;flex:none;position:relative;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2.5px var(--pc,var(--red));background:#fff}
@@ -437,6 +450,7 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
       <label for="nwTitle">제목</label><input id="nwTitle" maxlength="80" placeholder="예) 새 캐챗 업데이트!">
       <label for="nwBody">내용</label><textarea id="nwBody" maxlength="3000"></textarea>
       <label for="nwFiles">사진 (선택)</label><input id="nwFiles" type="file" accept="image/*" multiple>
+      <label for="nwBd">생일 축하 글이면 캐릭터 선택 (선택)</label><select id="nwBd"><option value="">생일 글 아님</option></select>
       <div class="acts"><button class="pri" id="nwGo">소식 올리기</button></div>
       <p class="log" id="nwMsg"></p>
     </div>
@@ -746,6 +760,7 @@ button.pri:hover{background:#932a32}
 <button class="bgm" id="bgm" aria-pressed="false" aria-label="배경음악 켜기"><span class="disc" aria-hidden="true"></span><span class="bl">BGM</span></button>
 <audio id="bgmA" src="bgm.mp4" loop preload="none"></audio>
 <div class="fmod" id="fmod" hidden role="dialog" aria-modal="true" aria-labelledby="fmH"><div class="fbox"><h4 id="fmH">얼굴 위치 조정</h4><div class="fstage" id="fStage"><img id="fImg" alt=""><div class="fcirc" id="fCirc"></div></div><div class="fmini" id="fPrev"></div><p class="fhint">동그라미를 끌어서 옮기고, 확대 막대로 크기를 바꿔요</p><div class="frow"><label for="fZ">확대</label><input id="fZ" type="range" min="1" max="4" step="0.02"></div><div class="frow"><label for="fX">좌우</label><input id="fX" type="range" min="0" max="100" step="1"></div><div class="frow"><label for="fY">상하</label><input id="fY" type="range" min="0" max="100" step="1"></div><div class="acts"><button class="rst" id="fRst">초기화</button><button id="fNo">취소</button><button class="pri" id="fOk">저장</button></div></div></div>
+<div class="bpop" id="bpop" hidden role="dialog" aria-modal="true" aria-labelledby="bpT"><div class="bcard"><div class="bconf" id="bConf" aria-hidden="true"></div><p class="bk">Happy Birthday</p><h3 id="bpT"></h3><div class="bimg" id="bpImg"></div><p class="btx" id="bpTx"></p><div class="acts"><button id="bpNews">소식 보기</button><button class="pri" id="bpYay">🎉 축하하기</button></div><button class="bx" id="bpX" aria-label="닫기">×</button></div></div>
 <div class="toast" id="toast" hidden></div>
 <div class="ghsave" id="ghSave" hidden></div>
 <script>
@@ -1289,7 +1304,7 @@ $('newsList').addEventListener('click',e=>{const b=e.target.closest('[data-n]');
 $('nwGo').addEventListener('click',async()=>{const t=$('nwTitle').value.trim(),bd=$('nwBody').value.trim(),fs=[...($('nwFiles').files||[])];
   if(!t&&!bd)return toast('제목이나 내용을 적어주세요');const btn=$('nwGo'),msg=$('nwMsg');btn.disabled=true;
   try{const ids=[];for(let i=0;i<fs.length;i++){msg.textContent=`사진 올리는 중 ${i+1}/${fs.length}`;const c=await clean(fs[i],fs[i].name);ids.push((await assets.upload(c.blob)).id)}
-    await db.doc('news/'+mkid()).set({title:t,body:bd,imgs:ids,at:Date.now()});$('nwTitle').value='';$('nwBody').value='';$('nwFiles').value='';msg.innerHTML='<span class="inked">소식을 올렸어요</span>'}
+    const bdc=$('nwBd').value;await db.doc('news/'+mkid()).set(bdc?{title:t,body:bd,imgs:ids,at:Date.now(),bday:bdc}:{title:t,body:bd,imgs:ids,at:Date.now()});$('nwBd').value='';$('nwTitle').value='';$('nwBody').value='';$('nwFiles').value='';msg.innerHTML='<span class="inked">소식을 올렸어요</span>'}
   catch(e){msg.textContent='올리지 못했어요: '+(e?.message||e)}finally{btn.disabled=false}});
 /* ---------- 최애 투표 ---------- */
 let myUid=null;
@@ -1417,6 +1432,29 @@ $('askSend').addEventListener('click',async()=>{
 });
 
 /* ---------- 시작 ---------- */
+/* ---------- 생일 팝업 ---------- */
+function fillNwBd(){const s=$('nwBd');if(!s)return;const v=s.value;const seen=new Set();const L=S.imgs.filter(m=>m.bday&&m.kind!=='b'&&!m.main).filter(m=>{const n=String(m.label||'').replace(/^\P{L}+/u,'').trim();if(seen.has(n))return false;seen.add(n);return true});
+  s.innerHTML='<option value="">생일 글 아님</option>'+L.map(m=>`<option value="${esc(m.id)}">${esc(String(m.label||'').replace(/^\P{L}+/u,'').trim())} (${esc(bdTxt(m.bday))})</option>`).join('');if([...s.options].some(o=>o.value===v))s.value=v}
+function bdChime(){try{const ac=new (window.AudioContext||window.webkitAudioContext)();const t0=ac.currentTime+.05;[[1047,0],[1319,.12],[1568,.24],[2093,.4]].forEach(([f,dt])=>{const o=ac.createOscillator(),g=ac.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0+dt);g.gain.linearRampToValueAtTime(.18,t0+dt+.01);g.gain.exponentialRampToValueAtTime(.0001,t0+dt+.6);o.connect(g).connect(ac.destination);o.start(t0+dt);o.stop(t0+dt+.7)});return ac}catch{}}
+function confetti(){const c=$('bConf');c.innerHTML='';const cols=['#b3202c','#e0b100','#7fa04a','#5bc0eb','#f06292','#8b5cf6'];for(let i=0;i<46;i++){const e=document.createElement('i');e.style.left=Math.random()*100+'%';e.style.background=cols[i%cols.length];e.style.animationDelay=Math.random()*.5+'s';e.style.animationDuration=1.3+Math.random()*1+'s';c.appendChild(e)}}
+let bpShown=false;
+let bpT0;function bdayPopup(){clearTimeout(bpT0);bpT0=setTimeout(bdayPopup0,600)}
+function bdayPopup0(){if(bpShown||!S.imgs.length||!S.chars.length)return;const t=todayMD();const seen=new Set();
+  const L=S.imgs.filter(m=>m.bday===t&&m.kind!=='b'&&!m.main).filter(m=>{const n=String(m.label||'').replace(/^\P{L}+/u,'').trim();if(seen.has(n))return false;seen.add(n);return true});
+  if(!L.length)return;const key='bp-'+new Date().getFullYear()+t;try{if(localStorage.getItem(key)&&!location.search.includes('bday'))return}catch{}
+  bpShown=true;try{localStorage.setItem(key,'1')}catch{}
+  const nm=m=>String(m.label||'').replace(/^\P{L}+/u,'').trim();const ids=new Set(L.map(m=>m.id));const names=new Set(L.map(nm));
+  const post=[...(S.news||[])].sort((a,b)=>(b.at||0)-(a.at||0)).find(n=>n.bday&&(ids.has(n.bday)||names.has(nm(S.imgs.find(x=>x.id===n.bday)||{}))));
+  const m=L[0];$('bpop').style.setProperty('--pc',m.pc||'#b3202c');
+  $('bpT').innerHTML='오늘은 <b></b> 생일이에요!';$('bpT').querySelector('b').textContent=L.map(nm).join(', ');
+  $('bpImg').innerHTML=post&&post.imgs&&post.imgs[0]?`<img src="${esc(burl(post.imgs[0]))}" alt="">`:`<div class="bfaces">${L.map(x=>`<span style="--pc:${esc(x.pc||'#b3202c')}">${x.fw?favHtml(x):`<img src="${esc(burl(x.asset))}" alt="">`}</span>`).join('')}</div>`;
+  $('bpTx').textContent=post?(post.body||post.title||''):'';$('bpNews').hidden=!post;
+  $('bpop').hidden=false;confetti();bdChime()}
+$('bpYay').onclick=()=>{confetti();bdChime()};
+$('bpX').onclick=()=>{$('bpop').hidden=true};
+$('bpop').addEventListener('click',e=>{if(e.target.id==='bpop')$('bpop').hidden=true});
+$('bpNews').onclick=()=>{$('bpop').hidden=true;location.hash='#news'};
+
 /* ---------- 생일 달력 ---------- */
 let calY=new Date().getFullYear(),calM=new Date().getMonth();
 function bdList(){const seen=new Set();return S.imgs.filter(m=>m.bday&&m.kind!=='b'&&!m.main).filter(m=>{const nm=String(m.label||'').replace(/^\P{L}+/u,'').trim();const k=nm+'|'+m.bday;if(seen.has(k))return false;seen.add(k);return true})
@@ -1508,11 +1546,11 @@ route();all();
   const fail=()=>{clearTimeout(timer);note.hidden=false;note.textContent='데이터를 불러오지 못했어요.'};
   const first=new Set();const once=(k,s)=>{if(!s.metadata.fromCache&&!first.has(k)){first.add(k);done()}};
   db.doc('site/profile').onSnapshot(s=>{S.p=s.exists?{...s.data()}:{};renderHero();renderProfile();renderAsk();once('p',s);if(!s.metadata.fromCache)fillForm()},fail);
-  db.collection('chars').onSnapshot(s=>{S.chars=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderProfile();renderChars();renderAdmin();renderVote();renderCal();once('c',s)},fail);
-  db.collection('imgs').onSnapshot(s=>{S.imgs=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderChars();fillUpMain();renderBday();renderCal();renderZz();once('i',s)},fail);
+  db.collection('chars').onSnapshot(s=>{S.chars=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderProfile();renderChars();renderAdmin();renderVote();renderCal();bdayPopup();once('c',s)},fail);
+  db.collection('imgs').onSnapshot(s=>{S.imgs=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderChars();fillUpMain();renderBday();renderCal();fillNwBd();bdayPopup();renderZz();once('i',s)},fail);
   db.collection('qs').onSnapshot(s=>{S.qs=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderQA();once('q',s)},fail);
   db.collection('ans').onSnapshot(s=>{S.ansN=s.size;renderHero()},()=>{});
-  db.collection('news').onSnapshot(s=>{S.news=s.docs.map(d=>({id:d.id,...d.data()}));renderNews()},()=>{});
+  db.collection('news').onSnapshot(s=>{S.news=s.docs.map(d=>({id:d.id,...d.data()}));renderNews();bdayPopup()},()=>{});
   try{myUid=await user?.id?.()}catch{}
   db.collection('votes').onSnapshot(s=>{S.votes=s.docs.map(d=>({id:d.id,...d.data()}));renderVote()},()=>{});
   if(S.edit)db.collection('inbox').onSnapshot(s=>{S.inbox=s.docs.map(d=>({id:d.id,...d.data()}));renderAdmin()},()=>{});
