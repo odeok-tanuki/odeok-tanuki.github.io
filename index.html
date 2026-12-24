@@ -1284,7 +1284,7 @@ $('inbox').addEventListener('click',async e=>{
           if(mainId){d.kind='b';d.main=mainId}else{d.kind='main';d.label='짤뽑';d.emoji='🎁';mainId=did}
           await db.doc('imgs/'+did).set(d)}
         else await db.doc('imgs/'+mkid()).set({char:'',asset:up.id,w:c.w,h:c.h,at:base+k,src:'request',req:true,kind:'req'})}
-      if(q.pw||q.nick){const aid=await db.doc('ans/'+mkid()).set(await sealN(q.pw||q.nick,{q:q.q,a:t,imgs:ids,at:Date.now()}));try{await window.__gh.answered.add({q:q.q,a:t,imgs:ids,qat:q.at||null,aat:Date.now(),ans_id:aid||null})}catch{}loadAnswered()}
+      if(q.pw||q.nick){const aid=await db.doc('ans/'+mkid()).set(await sealN(q.pw||q.nick,{q:q.q,a:t,imgs:ids,at:Date.now()}));try{await window.__gh.answered.add({q:q.q,a:t,imgs:ids,qat:q.at||null,aat:Date.now(),ans_id:aid||null})}catch(e){toast('답변은 전달했지만 목록에 저장하지 못했어요 ('+(e?.message||e)+')')}loadAnswered()}
       else if(q.code){const box=await seal(q.code,{q:q.q,a:t,imgs:ids,at:Date.now()});await db.doc('ans/'+await ansId(q.code)).set(box)}
       else await db.doc('qs/'+id).set({q:q.q,a:t,at:q.at||0,aat:Date.now(),imgs:ids});
       await db.doc('inbox/'+id).delete();toast(q.pw||q.nick||q.code?'질문한 사람에게 답변을 전달했어요':'답변을 공개했어요')}
@@ -1348,7 +1348,7 @@ $('askSend').addEventListener('click',async()=>{
 let ansRows=[];
 async function loadAnswered(){if(!S.edit||!window.__gh?.isAdmin())return;try{ansRows=await window.__gh.answered.list()}catch{ansRows=null}renderAnswered()}
 function renderAnswered(){const el=$('answeredL');if(!el)return;
-  if(ansRows===null){el.innerHTML='<p class="mut">답변 목록을 불러오지 못했어요.</p>';return}
+  if(ansRows===null){el.innerHTML='<p class="mut">답변 목록을 불러오지 못했어요. Supabase에서 supabase3.sql을 실행했는지 확인해 주세요.</p>';return}
   el.innerHTML=ansRows.length?ansRows.map(r=>`<div class="ansd"><p class="aq"><b>Q.</b> <span></span></p><p class="aa"><b>A.</b> <span></span></p>${(r.imgs||[]).length?`<div class="ai">${r.imgs.map(a=>`<img src="${esc(burl(a))}" alt="" loading="lazy">`).join('')}</div>`:''}<div class="am"><time>${esc(fmt(r.aat))}</time><button data-dela="${esc(r.id)}">삭제</button></div></div>`).join(''):'<p class="mut">아직 답변한 질문이 없어요.</p>';
   el.querySelectorAll('.ansd').forEach((d,i)=>{d.querySelector('.aq span').textContent=ansRows[i].q||'';d.querySelector('.aa span').textContent=ansRows[i].a||'(짤만 보냄)'})}
 $('answeredL').addEventListener('click',async e=>{const b=e.target.closest('[data-dela]');if(!b)return;const r=ansRows.find(x=>x.id===b.dataset.dela);if(!r)return;b.disabled=true;
