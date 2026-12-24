@@ -1338,7 +1338,7 @@ function renderGhAuth(){const G=window.__gh,adm=G.isAdmin(),tok=G.hasTok();
   $('ghLogin').hidden=adm;$('ghTokBox').hidden=!adm||tok;$('ghOk').hidden=!adm||!tok;
   document.querySelectorAll('#v-admin .admtools,#v-admin .adm').forEach(e=>e.hidden=!S.edit)}
 $('ghGo').onclick=async()=>{const em=$('ghEm').value.trim(),pw=$('ghPw').value;if(!em||!pw)return;$('ghGo').disabled=true;$('ghMsg').textContent='확인 중…';
-  try{await window.__gh.login(em,pw);$('ghPw').value='';location.reload()}catch(e){$('ghMsg').textContent='로그인하지 못했어요. 이메일과 비밀번호를 확인해 주세요.'}finally{$('ghGo').disabled=false}};
+  try{await window.__gh.login(em,pw);$('ghPw').value='';location.reload()}catch(e){const m=String(e?.message||'');$('ghMsg').textContent=/invalid/i.test(m)?'이메일이나 비밀번호가 맞지 않아요.':/rate|many/i.test(m)?'시도가 너무 많아요. 몇 분 뒤 다시 해주세요.':/fetch|network/i.test(m)?'인터넷 연결을 확인해 주세요.':'로그인하지 못했어요: '+m}finally{$('ghGo').disabled=false}};
 $('ghPw').addEventListener('keydown',e=>{if(e.key==='Enter')$('ghGo').click()});
 $('ghTokGo').onclick=async()=>{const t=$('ghTok').value.trim();if(!t)return;$('ghMsg').textContent='토큰 확인 중…';
   if(!await window.__gh.testTok(t).catch(()=>false)){$('ghMsg').textContent='이 토큰으로는 저장소에 쓸 수 없어요. 권한을 확인해 주세요.';return}
