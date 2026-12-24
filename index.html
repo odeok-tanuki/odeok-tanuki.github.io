@@ -738,13 +738,13 @@ button.pri:hover{background:#932a32}
 .svh h3{font:700 24px Hahmlet,serif;color:var(--ink)}
 .svh span{color:var(--sub);font-size:14px}
 .svh button{margin-left:auto}
-.svg{columns:4 200px;column-gap:14px}
+.svg{columns:auto}.svgrp{columns:4 200px;column-gap:14px}.svgrp.w{columns:3 260px}.svgrp+.svgrp{margin-top:6px;padding-top:16px;border-top:1px dashed var(--line)}
 .svg button{display:block;width:100%;margin:0 0 14px;padding:5px;background:#fff;border:0;border-radius:3px;box-shadow:0 6px 14px rgb(60 30 20/.14);break-inside:avoid;cursor:zoom-in;position:relative;min-height:0;animation:rise .45s both;transition:transform .25s}
 .svg button:hover{transform:translateY(-3px)}
 .svg img{width:100%;height:auto;display:block}
 .svg button.first{outline:3px solid var(--red,#a8323a);outline-offset:-3px}
 .svg button span{position:absolute;left:10px;top:10px;background:var(--red,#a8323a);color:#fff;font:700 12px/1 "Gowun Dodum",sans-serif;padding:5px 9px;border-radius:999px;letter-spacing:.04em}
-@media(max-width:600px){.sv{padding:0}.svb{border-radius:0;max-height:100dvh;height:100dvh;padding:18px 14px 90px;outline:0}.svh{top:-18px}.svg{columns:2;column-gap:8px}.svg button{margin-bottom:8px;padding:3px}.mains{gap:22px}}
+@media(max-width:600px){.sv{padding:0}.svb{border-radius:0;max-height:100dvh;height:100dvh;padding:18px 14px 90px;outline:0}.svh{top:-18px}.svgrp{columns:2;column-gap:8px}.svgrp.w{columns:1}.svg button{margin-bottom:8px;padding:3px}.mains{gap:22px}}
 @media(min-width:861px){
 #v-cal .sh{margin-bottom:14px}
 .calbox{padding:14px 18px 22px}.calhd{margin-bottom:6px}.calhd h3{font-size:21px}.calnav{min-width:38px;min-height:38px;font-size:20px}
@@ -1214,8 +1214,9 @@ $('cPics').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');i
 $('cPics').addEventListener('keydown',e=>{const ed=e.target.closest('[data-ed]');if(ed&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();edOpen(ed.dataset.ed)}},true);
 $('cPics').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;const mains=mainsOf(S.cur);const i=mains.findIndex(m=>m.id===b.dataset.m);const m=mains[i];if(!m)return;const bs=bOf(m.id);
   if(!bs.length)return lbOpen(mains,i);
-  S.sv=[m,...bs];$('svT').textContent=[m.emoji,m.label].filter(Boolean).join(' ')||'B컷';$('svN').textContent=`메인 1장 · B컷 ${bs.length}장`;
-  $('svG').innerHTML=S.sv.map((x,k)=>`<button data-k="${k}" class="${k?'':'first'}" style="animation-delay:${Math.min(k,14)*40}ms" aria-label="${k?'B컷 '+k:'메인'} 크게 보기"><img src="${esc(burl(x.asset))}" alt="" loading="lazy" ${x.w?`width="${x.w}" height="${x.h}"`:''}>${k?'':'<span>MAIN</span>'}</button>`).join('');
+  const isW=x=>x.w&&x.h?x.w>x.h:false;const all=[m,...bs];S.sv=[...all.filter(isW),...all.filter(x=>!isW(x))];const nW=all.filter(isW).length;$('svT').textContent=[m.emoji,m.label].filter(Boolean).join(' ')||'B컷';$('svN').textContent=`메인 1장 · B컷 ${bs.length}장`;
+  const card=(x,k)=>`<button data-k="${k}" class="${x===m?'first':''}" style="animation-delay:${Math.min(k,14)*40}ms" aria-label="${x===m?'메인':'B컷'} 크게 보기"><img src="${esc(burl(x.asset))}" alt="" loading="lazy" ${x.w?`width="${x.w}" height="${x.h}"`:''}>${x===m?'<span>MAIN</span>':''}</button>`;
+  $('svG').innerHTML=[[0,nW,'w'],[nW,S.sv.length,'t']].filter(([a,b])=>b>a).map(([a,b,c])=>`<div class="svgrp ${c}">${S.sv.slice(a,b).map((x,i)=>card(x,a+i)).join('')}</div>`).join('');
   $('sv').hidden=false;$('svG').scrollTop=0;$('sv').querySelector('.svb').scrollTop=0;$('svX').focus()});
 $('svG').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)lbOpen(S.sv,+b.dataset.k)});
 $('svX').onclick=()=>{$('sv').hidden=true};
