@@ -1434,6 +1434,13 @@ $('askSend').addEventListener('click',async()=>{
 });
 
 /* ---------- 시작 ---------- */
+/* ---------- 관리자 단축키: Tab + Q ---------- */
+{let tabDown=false;
+ addEventListener('keydown',e=>{if(e.key==='Tab'){tabDown=true;return}
+   if(tabDown&&(e.code==='KeyQ'||e.key==='q'||e.key==='Q'||e.key==='ㅂ')){e.preventDefault();tabDown=false;location.hash='#admin'}},true);
+ addEventListener('keyup',e=>{if(e.key==='Tab')tabDown=false},true);
+ addEventListener('blur',()=>tabDown=false);}
+
 /* ---------- 생일 팝업 ---------- */
 function fillNwBd(){const s=$('nwBd');if(!s)return;const v=s.value;const seen=new Set();const L=S.imgs.filter(m=>m.bday&&m.kind!=='b'&&!m.main).filter(m=>{const n=String(m.label||'').replace(/^\P{L}+/u,'').trim();if(seen.has(n))return false;seen.add(n);return true});
   s.innerHTML='<option value="">생일 글 아님</option>'+L.map(m=>`<option value="${esc(m.id)}">${esc(String(m.label||'').replace(/^\P{L}+/u,'').trim())} (${esc(bdTxt(m.bday))})</option>`).join('');if([...s.options].some(o=>o.value===v))s.value=v}
