@@ -80,6 +80,28 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .drawbox p{margin:0;font-size:15px;color:var(--snow)}
 .drawbox a{color:var(--snow);font-weight:500}
 .drawbox{padding-bottom:14px}
+.calbox{max-width:860px;background:var(--card);border-radius:6px;padding:22px 22px 18px;box-shadow:0 8px 20px rgb(60 30 20/.12);outline:2px dashed rgb(168 50 58/.28);outline-offset:-9px;position:relative}
+.calbox::before{content:"";position:absolute;top:-11px;left:50%;translate:-50%;width:110px;height:22px;rotate:-2deg;background:rgb(140 165 80/.75)}
+.calhd{display:flex;align-items:center;justify-content:center;gap:18px;margin-bottom:14px}
+.calhd h3{font:700 24px Hahmlet,serif;margin:0;min-width:150px;text-align:center;color:var(--red)}
+.calnav{min-width:44px;min-height:44px;border-radius:50%;border:1.5px solid rgb(168 50 58/.4);background:#fff;color:var(--red);font-size:24px;line-height:1;padding:0}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.calw{text-align:center;font-size:12.5px;font-weight:700;color:var(--sub);padding:4px 0}.calw.su{color:#b3202c}.calw.sa{color:#3b5f8a}
+.cald{min-width:0;min-height:92px;background:#fffdf7;border:1px solid rgb(168 50 58/.12);border-radius:6px;padding:5px;display:flex;flex-direction:column;gap:4px}
+.cald.out{background:transparent;border-color:transparent}
+.cald .n{font:600 13px Hahmlet,serif;color:var(--sub)}.cald.su .n{color:#b3202c}.cald.sa .n{color:#3b5f8a}
+.cald.today{border:2px solid var(--red)}.cald.today .n{color:var(--red);font-weight:700}
+.cald.has{background:#fff6dc}
+.cbd{display:flex;align-items:center;gap:5px;max-width:100%;min-width:0;border:0;background:none;padding:0;min-height:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
+.cbd img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--red);flex:none;background:#eee}
+.cbd span{min-width:0;font:700 12px/1.25 "Gowun Dodum",sans-serif;color:#3a2a22;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.callist{list-style:none;margin:22px 0 0;padding:0;max-width:860px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.callist li button{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:0;border-radius:10px;padding:10px 12px;box-shadow:0 3px 10px rgb(60 30 20/.08);text-align:left;cursor:pointer;min-height:64px}
+.callist img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid #fff;box-shadow:0 0 0 2px var(--red);flex:none}
+.callist .t{display:flex;flex-direction:column;min-width:0}.callist b{font:700 15px Hahmlet,serif}.callist small{color:var(--sub);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.callist .dd{margin-left:auto;font:700 18px Hahmlet,serif;color:var(--red);flex:none}
+.callist li.today button{background:#fff6b8}
+@media(max-width:640px){.calbox{padding:16px 8px 12px}.calgrid{gap:3px}.cald{min-height:58px;padding:3px;align-items:center}.cbd span{display:none}.cbd img{width:24px;height:24px}.cald .cbds{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}}
 .mc .cnw{display:flex;flex-direction:column;min-width:0}.mc .bd{display:block;font-size:12.5px;color:var(--sub);margin:2px 0 0;letter-spacing:.01em}.mc .bd.today{color:#b3202c;font-weight:700}
 .bdsel{display:flex;gap:8px}.bdsel select{flex:1}
 .bdaynow{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:10px 14px;border:0;border-radius:8px;background:#fff6b8;color:#3a2a22;font:700 14px "Gowun Dodum",sans-serif;text-align:left;cursor:pointer;box-shadow:0 4px 10px rgb(60 30 20/.2);rotate:-1deg;animation:pop .5s}
@@ -281,6 +303,14 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
   <div class="sh"><h2><span>✉</span>소식</h2><span class="it">News</span></div>
   <div class="news" id="newsList"></div>
 </section>
+<section id="v-cal" hidden>
+  <div class="sh"><h2><span>✿</span>생일 달력</h2><span class="it">Birthdays</span></div>
+  <div class="calbox">
+    <div class="calhd"><button class="calnav" id="calPrev" aria-label="이전 달">‹</button><h3 id="calTitle"></h3><button class="calnav" id="calNext" aria-label="다음 달">›</button></div>
+    <div class="calgrid" id="calGrid"></div>
+  </div>
+  <ul class="callist" id="calList"></ul>
+</section>
 <section id="v-vote" hidden>
   <div class="sh"><h2><span>★</span>최애 투표</h2><span class="it">Favorites</span></div>
   <div class="guide vnote">좋아하는 캐챗에 하트를 눌러주세요! 여러 캐챗에 줄 수 있고, 다시 누르면 취소돼요.</div>
@@ -444,7 +474,8 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
   <nav class="idx" aria-label="섹션 탭">
     <a href="#profile" data-v="profile"><span aria-hidden="true">♠</span>프로필</a>
     <a href="#chars" data-v="chars"><span aria-hidden="true">♥</span>캐챗</a>
-    <a href="#vote" data-v="vote"><span aria-hidden="true">★</span>투표</a>
+    <a href="#cal" data-v="cal"><span aria-hidden="true">✿</span>달력</a>
+  <a href="#vote" data-v="vote"><span aria-hidden="true">★</span>투표</a>
     <a href="#news" data-v="news"><span aria-hidden="true">✉</span>소식</a>
   <a href="#ask" data-v="ask"><span aria-hidden="true">♦</span>질문함</a>
     <a href="#admin" data-v="admin" hidden><span aria-hidden="true">♣</span>관리</a>
@@ -453,6 +484,7 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
 <nav class="bnav" aria-label="하단 메뉴">
   <a href="#profile" data-v="profile"><span aria-hidden="true">♠</span>프로필</a>
   <a href="#chars" data-v="chars"><span aria-hidden="true">♥</span>캐챗</a>
+  <a href="#cal" data-v="cal"><span aria-hidden="true">✿</span>달력</a>
   <a href="#vote" data-v="vote"><span aria-hidden="true">★</span>투표</a>
   <a href="#news" data-v="news"><span aria-hidden="true">✉</span>소식</a>
   <a href="#ask" data-v="ask"><span aria-hidden="true">♦</span>질문함</a>
@@ -1087,16 +1119,16 @@ function all(){renderHero();renderProfile();renderChars();renderQA();renderAdmin
 function route(){
   let h=location.hash.slice(1);S.cur=null;
   if(h.startsWith('c-')){S.cur=h.slice(2);h='chars';try{localStorage.setItem('seen-'+S.cur,String(Date.now()))}catch{}}
-  if(!['profile','chars','news','vote','ask','admin'].includes(h))h='profile';
+  if(!['profile','chars','cal','news','vote','ask','admin'].includes(h))h='profile';
   S.view=h;
-  for(const v of['profile','chars','news','vote','ask','admin'])$('v-'+v).hidden=v!==h;
+  for(const v of['profile','chars','cal','news','vote','ask','admin'])$('v-'+v).hidden=v!==h;
   document.body.dataset.v=h;
   document.querySelectorAll('nav a[data-v]').forEach(a=>a.dataset.v===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   crumbs();
   if(h==='chars'&&!S.cur){const g=$('cGrid');g.classList.add('deal');clearTimeout(route.t);route.t=setTimeout(()=>g.classList.remove('deal'),1800)}
   renderChars();
 }
-const NAMES={profile:'프로필',chars:'캐챗',news:'소식',vote:'최애 투표',ask:'질문함',admin:'관리'};
+const NAMES={profile:'프로필',chars:'캐챗',news:'소식',vote:'최애 투표',cal:'생일 달력',ask:'질문함',admin:'관리'};
 function crumbs(sub){const v=S.view;let html=`<a href="#profile">Home</a> / `;html+=S.cur?`<a href="#chars">캐챗</a> / ${esc(sub||'')}`:esc(NAMES[v]);if(S.cur&&sub===undefined)return;$('crumb').innerHTML=html;$('crumbM').innerHTML=html}
 addEventListener('hashchange',()=>{$('sv').hidden=true;route();$('page').scrollTop=0;if(innerWidth<=860)scrollTo(0,0)});
 /* ---------- 카드 뽑기 ---------- */
@@ -1350,6 +1382,24 @@ $('askSend').addEventListener('click',async()=>{
 });
 
 /* ---------- 시작 ---------- */
+/* ---------- 생일 달력 ---------- */
+let calY=new Date().getFullYear(),calM=new Date().getMonth();
+function bdList(){const seen=new Set();return S.imgs.filter(m=>m.bday&&m.kind!=='b'&&!m.main).filter(m=>{const nm=String(m.label||'').replace(/^\P{L}+/u,'').trim();const k=nm+'|'+m.bday;if(seen.has(k))return false;seen.add(k);return true})
+  .map(m=>({m,nm:String(m.label||'').replace(/^\P{L}+/u,'').trim()||'이름 없음',work:(S.chars.find(c=>c.id===m.char)||{}).name||'',mo:+m.bday.slice(0,2),dy:+m.bday.slice(3)}))}
+function renderCal(){if(!$('calGrid'))return;const L=bdList();const first=new Date(calY,calM,1),days=new Date(calY,calM+1,0).getDate(),st=first.getDay();
+  const t=new Date(),isT=d=>t.getFullYear()===calY&&t.getMonth()===calM&&t.getDate()===d;
+  $('calTitle').textContent=calY+'년 '+(calM+1)+'월';
+  let h=['일','월','화','수','목','금','토'].map((w,i)=>`<div class="calw${i===0?' su':i===6?' sa':''}">${w}</div>`).join('');
+  for(let i=0;i<st;i++)h+='<div class="cald out"></div>';
+  for(let d=1;d<=days;d++){const wd=(st+d-1)%7;const who=L.filter(x=>x.mo===calM+1&&x.dy===d);
+    h+=`<div class="cald${wd===0?' su':wd===6?' sa':''}${isT(d)?' today':''}${who.length?' has':''}"><span class="n">${d}</span><div class="cbds">${who.map(x=>`<button class="cbd" data-c="${esc(x.m.char)}" title="${esc(x.nm+' · '+x.work)}"><img src="${esc(burl(x.m.asset))}" alt=""><span>${esc(x.nm)}</span></button>`).join('')}</div></div>`}
+  $('calGrid').innerHTML=h;
+  const ml=L.filter(x=>x.mo===calM+1).sort((a,b)=>a.dy-b.dy);
+  $('calList').innerHTML=ml.length?ml.map(x=>`<li class="${isT(x.dy)?'today':''}"><button data-c="${esc(x.m.char)}"><img src="${esc(burl(x.m.asset))}" alt=""><span class="t"><b>${esc(x.nm)}</b><small>${esc(x.work)}</small></span><span class="dd">${x.dy}일</span></button></li>`).join(''):'<li class="mut">이 달에는 생일인 캐릭터가 없어요.</li>'}
+$('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderCal()};
+$('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}renderCal()};
+for(const id of['calGrid','calList'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)location.hash='#c-'+b.dataset.c});
+
 /* ---------- 생일 ---------- */
 const bdTxt=b=>{const[m,d]=String(b).split('-');return +m+'월 '+(+d)+'일'};
 const todayMD=()=>{const t=new Date();return String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0')};
@@ -1401,8 +1451,8 @@ route();all();
   const fail=()=>{clearTimeout(timer);note.hidden=false;note.textContent='데이터를 불러오지 못했어요.'};
   const first=new Set();const once=(k,s)=>{if(!s.metadata.fromCache&&!first.has(k)){first.add(k);done()}};
   db.doc('site/profile').onSnapshot(s=>{S.p=s.exists?{...s.data()}:{};renderHero();renderProfile();renderAsk();once('p',s);if(!s.metadata.fromCache)fillForm()},fail);
-  db.collection('chars').onSnapshot(s=>{S.chars=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderProfile();renderChars();renderAdmin();renderVote();once('c',s)},fail);
-  db.collection('imgs').onSnapshot(s=>{S.imgs=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderChars();fillUpMain();renderBday();renderZz();once('i',s)},fail);
+  db.collection('chars').onSnapshot(s=>{S.chars=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderProfile();renderChars();renderAdmin();renderVote();renderCal();once('c',s)},fail);
+  db.collection('imgs').onSnapshot(s=>{S.imgs=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderChars();fillUpMain();renderBday();renderCal();renderZz();once('i',s)},fail);
   db.collection('qs').onSnapshot(s=>{S.qs=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderQA();once('q',s)},fail);
   db.collection('ans').onSnapshot(s=>{S.ansN=s.size;renderHero()},()=>{});
   db.collection('news').onSnapshot(s=>{S.news=s.docs.map(d=>({id:d.id,...d.data()}));renderNews()},()=>{});
