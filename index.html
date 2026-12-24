@@ -80,7 +80,7 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .drawbox p{margin:0;font-size:15px;color:var(--snow)}
 .drawbox a{color:var(--snow);font-weight:500}
 .drawbox{padding-bottom:14px}
-.letter.pit{position:relative;overflow:visible}.admapple{position:absolute;right:-22px;bottom:-24px;width:58px;height:58px;rotate:-22deg;filter:drop-shadow(0 4px 5px rgb(60 30 20/.3));z-index:3}.admapple svg{width:100%;height:100%;display:block}@media(max-width:600px){.admapple{right:auto;left:-6px;bottom:-22px;width:50px;height:50px;rotate:18deg}}
+.askbox{position:relative}.admapple{position:absolute;right:-20px;bottom:-22px;width:54px;height:54px;rotate:-22deg;filter:drop-shadow(0 4px 5px rgb(60 30 20/.3));z-index:3;-webkit-tap-highlight-color:transparent;user-select:none}.admapple svg{width:100%;height:100%;display:block}@media(max-width:600px){.admapple{right:auto;left:-6px;bottom:-20px;width:46px;height:46px;rotate:18deg}}
 .ansh{font:700 16px Hahmlet,serif;margin:26px 0 10px;padding-top:16px;border-top:1px dashed var(--line)}
 .ansd{background:#fff;border-radius:6px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgb(60 30 20/.08)}
 .ansd p{margin:0 0 6px;line-height:1.7;white-space:pre-wrap}.ansd .aq b{color:var(--red)}.ansd .aa b{color:var(--olive)}
@@ -191,7 +191,6 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
     <div class="letter pit" id="pit">
       <div class="pcol"><h4 class="red">Red :</h4><ul id="pitR"></ul></div>
       <div class="pcol"><h4 class="vel">Velvet :</h4><ul id="pitV"></ul></div>
-      <span class="admapple" id="admApple" role="button" tabindex="0" aria-label="사과 스티커"><svg aria-hidden="true"><use href="#s-apple"/></svg></span>
     </div>
     <aside class="side" hidden><div class="links" id="pLinks"></div></aside>
   </div>
@@ -299,6 +298,7 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
 <section id="v-ask" hidden>
   <div class="sh"><h2><span>♦</span>익명 질문함</h2><span class="it">Letters</span></div>
   <div class="askbox" id="askBox">
+    <span class="admapple" id="admApple" role="button" tabindex="0" aria-label="사과 스티커"><svg aria-hidden="true"><use href="#s-apple"/></svg></span>
     <h3 class="askh">무엇이든 물어보세요</h3>
     <div class="guide">편하게 질문해 주세요! 짤뽑 요청, 캐릭터 설정, 세계관 등 궁금한 건 뭐든 물어봐 주세요.<br>답변은 질문할 때 정한 <b>암호</b>로 확인해 주세요. <b>질문한 분만</b> 볼 수 있어요.</div>
     <label for="askNick" style="font-size:14px;margin:14px 0 6px">답변 확인 암호</label>
@@ -1344,7 +1344,7 @@ $('askSend').addEventListener('click',async()=>{
 });
 
 /* ---------- 시작 ---------- */
-{const ap=$('admApple');const go=()=>{location.hash='#admin'};ap.addEventListener('click',go);ap.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
+{const ap=$('admApple');const go=()=>{location.hash='#admin'};let last=0;ap.addEventListener('click',()=>{const n=Date.now();if(n-last<450){last=0;go()}else last=n});ap.addEventListener('dblclick',e=>e.preventDefault());ap.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}})}
 /* ---------- 답변한 질문 (관리자만) ---------- */
 let ansRows=[];
 async function loadAnswered(){if(!S.edit||!window.__gh?.isAdmin())return;try{ansRows=await window.__gh.answered.list()}catch{ansRows=null}renderAnswered()}
