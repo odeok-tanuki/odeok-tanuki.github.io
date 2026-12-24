@@ -80,6 +80,11 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .drawbox p{margin:0;font-size:15px;color:var(--snow)}
 .drawbox a{color:var(--snow);font-weight:500}
 .drawbox{padding-bottom:14px}
+.ansh{font:700 16px Hahmlet,serif;margin:26px 0 10px;padding-top:16px;border-top:1px dashed var(--line)}
+.ansd{background:#fff;border-radius:6px;padding:12px 14px;margin-bottom:10px;box-shadow:0 2px 8px rgb(60 30 20/.08)}
+.ansd p{margin:0 0 6px;line-height:1.7;white-space:pre-wrap}.ansd .aq b{color:var(--red)}.ansd .aa b{color:var(--olive)}
+.ansd .ai{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}.ansd .ai img{width:64px;height:64px;object-fit:cover;border-radius:4px}
+.ansd .am{display:flex;justify-content:space-between;align-items:center;font-size:13px;color:var(--sub)}.ansd .am button{min-height:34px;padding:0 12px;font-size:13px}
 @media(min-width:861px){body{position:fixed;inset:0;overflow:hidden}}
 .ghauth{max-width:520px;margin:0 0 24px}
 .ghsave{position:fixed;top:12px;left:50%;translate:-50%;z-index:70;background:#fffaf0;color:#a8323a;font-weight:700;font-size:14px;padding:8px 16px;border-radius:999px;box-shadow:0 6px 16px rgb(60 30 20/.25)}
@@ -420,6 +425,8 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
     <div class="box">
       <h3>받은 질문</h3>
       <div id="inbox"></div>
+      <h4 class="ansh">답변한 질문</h4>
+      <div id="answeredL"><p class="mut">불러오는 중…</p></div>
     </div>
   </div>
 </section>
@@ -762,7 +769,7 @@ function doc(path){const[k,id]=path.split('/');
   if(k==='votes')return{set:async d=>{await sb('rpc/set_vote',{method:'POST',body:{device:dev,picks:d.chars||[]}});await pushVotes()}};
   if(k==='inbox')return{set:async d=>{await sb('inbox',{method:'POST',body:{q:d.q,pw:d.pw||d.nick||'',at:d.at||Date.now()},prefer:'return=minimal'})},
     delete:async()=>{await sb('inbox?id=eq.'+encodeURIComponent(id),{method:'DELETE',admin:true});pushInbox()}};
-  if(k==='ans')return{set:async d=>{await sb('ans',{method:'POST',admin:true,prefer:'return=minimal',body:{k:d.k,iv:d.iv,ct:d.ct,at:d.at||Date.now()}});pushAns()},
+  if(k==='ans')return{set:async d=>{const r=await sb('ans',{method:'POST',admin:true,prefer:'return=representation',body:{k:d.k,iv:d.iv,ct:d.ct,at:d.at||Date.now()}});const j=await r.json().catch(()=>[]);pushAns();return j[0]?.id},
     get:async()=>({exists:false,data:()=>undefined}),delete:async()=>{}};
   return{get:async()=>({exists:false,data:()=>undefined}),set:async()=>{},update:async()=>{},delete:async()=>{},onSnapshot:fn=>{fn({exists:false,data:()=>undefined,metadata:{fromCache:false}});return()=>{}}}}
 function collection(k){
@@ -789,6 +796,9 @@ loaded=load();
 window.claude={use:async n=>{if(n==='db'){await loaded.catch(()=>{});return db}return{assets:isAdmin()?assets:null,user,downloads}[n]??null}};
 window.__gh={isAdmin,login:async(email,pw)=>{await auth({email,password:pw},'password');await loadTok()},
   logout:()=>{sess=null;ls.set('sb-sess',null);ghTok=null;ls.set('gh-tok',null)},hasTok:()=>!!ghTok,saveTok,flush,
+  answered:{list:async()=>{const r=await sb('answered?select=*&order=aat.desc',{admin:true});return r.json()},
+    add:async row=>{await sb('answered',{method:'POST',admin:true,prefer:'return=minimal',body:row})},
+    del:async row=>{if(row.ans_id)await sb('ans?id=eq.'+encodeURIComponent(row.ans_id),{method:'DELETE',admin:true});await sb('answered?id=eq.'+encodeURIComponent(row.id),{method:'DELETE',admin:true});pushAns()}},
   testTok:async t=>{const r=await fetch(GH,{headers:{Authorization:'Bearer '+t,Accept:'application/vnd.github+json'}});if(!r.ok)return false;const j=await r.json();return!!j.permissions?.push}};
 })();
 </script>
@@ -1274,7 +1284,7 @@ $('inbox').addEventListener('click',async e=>{
           if(mainId){d.kind='b';d.main=mainId}else{d.kind='main';d.label='짤뽑';d.emoji='🎁';mainId=did}
           await db.doc('imgs/'+did).set(d)}
         else await db.doc('imgs/'+mkid()).set({char:'',asset:up.id,w:c.w,h:c.h,at:base+k,src:'request',req:true,kind:'req'})}
-      if(q.pw||q.nick){await db.doc('ans/'+mkid()).set(await sealN(q.pw||q.nick,{q:q.q,a:t,imgs:ids,at:Date.now()}))}
+      if(q.pw||q.nick){const aid=await db.doc('ans/'+mkid()).set(await sealN(q.pw||q.nick,{q:q.q,a:t,imgs:ids,at:Date.now()}));try{await window.__gh.answered.add({q:q.q,a:t,imgs:ids,qat:q.at||null,aat:Date.now(),ans_id:aid||null})}catch{}loadAnswered()}
       else if(q.code){const box=await seal(q.code,{q:q.q,a:t,imgs:ids,at:Date.now()});await db.doc('ans/'+await ansId(q.code)).set(box)}
       else await db.doc('qs/'+id).set({q:q.q,a:t,at:q.at||0,aat:Date.now(),imgs:ids});
       await db.doc('inbox/'+id).delete();toast(q.pw||q.nick||q.code?'질문한 사람에게 답변을 전달했어요':'답변을 공개했어요')}
@@ -1334,6 +1344,16 @@ $('askSend').addEventListener('click',async()=>{
 });
 
 /* ---------- 시작 ---------- */
+/* ---------- 답변한 질문 (관리자만) ---------- */
+let ansRows=[];
+async function loadAnswered(){if(!S.edit||!window.__gh?.isAdmin())return;try{ansRows=await window.__gh.answered.list()}catch{ansRows=null}renderAnswered()}
+function renderAnswered(){const el=$('answeredL');if(!el)return;
+  if(ansRows===null){el.innerHTML='<p class="mut">답변 목록을 불러오지 못했어요.</p>';return}
+  el.innerHTML=ansRows.length?ansRows.map(r=>`<div class="ansd"><p class="aq"><b>Q.</b> <span></span></p><p class="aa"><b>A.</b> <span></span></p>${(r.imgs||[]).length?`<div class="ai">${r.imgs.map(a=>`<img src="${esc(burl(a))}" alt="" loading="lazy">`).join('')}</div>`:''}<div class="am"><time>${esc(fmt(r.aat))}</time><button data-dela="${esc(r.id)}">삭제</button></div></div>`).join(''):'<p class="mut">아직 답변한 질문이 없어요.</p>';
+  el.querySelectorAll('.ansd').forEach((d,i)=>{d.querySelector('.aq span').textContent=ansRows[i].q||'';d.querySelector('.aa span').textContent=ansRows[i].a||'(짤만 보냄)'})}
+$('answeredL').addEventListener('click',async e=>{const b=e.target.closest('[data-dela]');if(!b)return;const r=ansRows.find(x=>x.id===b.dataset.dela);if(!r)return;b.disabled=true;
+  try{await window.__gh.answered.del(r);ansRows=ansRows.filter(x=>x!==r);renderAnswered();toast('삭제했어요. 질문한 사람도 더 이상 볼 수 없어요')}catch{b.disabled=false;toast('삭제하지 못했어요')}});
+
 /* ---------- 관리자 로그인 화면 ---------- */
 function renderGhAuth(){const G=window.__gh,adm=G.isAdmin(),tok=G.hasTok();
   $('ghLogin').hidden=adm;$('ghTokBox').hidden=!adm||tok;$('ghOk').hidden=!adm||!tok;
@@ -1357,7 +1377,7 @@ route();all();
   if(!db){clearTimeout(timer);note.hidden=false;note.textContent='로그인하면 내용을 볼 수 있어요.';ready=true;all();return}
   S.edit=!!assets&&!!(await user?.canEdit?.());
   const w=await user?.can?.('data.write');S.canWrite=w===false?false:w;
-  document.querySelectorAll('nav a[data-v=admin]').forEach(a=>a.hidden=!S.edit);renderGhAuth();
+  document.querySelectorAll('nav a[data-v=admin]').forEach(a=>a.hidden=!S.edit);renderGhAuth();loadAnswered();
   let got=0;const done=()=>{if(++got>=4){clearTimeout(timer);note.hidden=true;ready=true;all()}};
   const fail=()=>{clearTimeout(timer);note.hidden=false;note.textContent='데이터를 불러오지 못했어요.'};
   const first=new Set();const once=(k,s)=>{if(!s.metadata.fromCache&&!first.has(k)){first.add(k);done()}};
