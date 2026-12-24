@@ -1103,9 +1103,14 @@ addEventListener('hashchange',()=>{$('sv').hidden=true;route();$('page').scrollT
 let drawing=false;
 $('draw').addEventListener('click',()=>{
   if(drawing)return;const d=$('draw');
-  const pool=S.chars.filter(c=>c.cover);if(!pool.length){$('drawCap').textContent='아직 뽑을 캐챗이 없어요';return}
+  const bms=S.imgs.filter(m=>isBday(m.bday)&&m.kind!=='b'&&!m.main);
+  const bpool=bms.flatMap(mm=>[mm,...S.imgs.filter(x=>x.main===mm.id)]).filter(x=>x.asset);
+  const pool=S.chars.filter(c=>c.cover);if(!pool.length&&!bpool.length){$('drawCap').textContent='아직 뽑을 캐챗이 없어요';return}
   drawing=true;
-  const go=()=>{const ch=pool[Math.floor(Math.random()*pool.length)];const m={asset:ch.cover};
+  const go=()=>{if(bpool.length){const m=bpool[Math.floor(Math.random()*bpool.length)];const mm=m.main?S.imgs.find(x=>x.id===m.main):m;const ch=S.chars.find(c=>c.id===m.char);const nm=String(mm?.label||'').replace(/^\P{L}+/u,'').trim();
+      $('drawImg').innerHTML=`<img src="${esc(burl(m.asset))}" alt="">`;d.classList.add('on');
+      $('drawCap').innerHTML=`🎂 ${esc(nm)} 생일 축하해! · <a href="#c-${esc(m.char)}">보러 가기</a>`;setTimeout(()=>drawing=false,700);return}
+    const ch=pool[Math.floor(Math.random()*pool.length)];const m={asset:ch.cover};
     $('drawImg').innerHTML=`<img src="${esc(burl(m.asset))}" alt="">`;d.classList.add('on');
     $('drawCap').innerHTML=ch?`${esc(ch.name)} · <a href="#c-${esc(ch.id)}">보러 가기</a>`:'';setTimeout(()=>drawing=false,700)};
   if(d.classList.contains('on')){d.classList.remove('on');setTimeout(go,450)}else go();
