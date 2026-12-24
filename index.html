@@ -1029,7 +1029,7 @@ function renderChars(){
   $('cList').hidden=!!one;$('cOne').hidden=!one;
   if(!one){
     const cs=charsSorted();
-    $('cGrid').innerHTML=cs.length?cs.map((c,i)=>{const n=imgsOf(c.id).filter(i=>i.kind!=='cover').length;const cov=c.cover||imgsOf(c.id)[0]?.asset;const su=SU[i%4];const nw=imgsOf(c.id).some(m=>m.kind!=='cover'&&(m.at||0)>Date.now()-7*864e5);return`<a class="cc" style="--i:${i}" href="#c-${esc(c.id)}" data-nm="${esc((c.name||'').toLowerCase())}">${nw?'<span class="newb" aria-label="새 이미지">NEW</span>':''}<div class="ph">${cov?`<img src="${esc(burl(cov))}" alt="" loading="lazy">`:su}</div><div class="nm"><span class="su">${su}</span><b>${esc(c.name)}</b><span class="n">${n}</span></div></a>`}).join(''):`<div class="empty">${ready?'아직 캐챗이 없어요.':'불러오는 중…'}</div>`;
+    $('cGrid').innerHTML=cs.length?cs.map((c,i)=>{const n=imgsOf(c.id).filter(i=>i.kind!=='cover').length;const cov=c.cover||imgsOf(c.id)[0]?.asset;const su=SU[i%4];let seen=0;try{seen=+localStorage.getItem('seen-'+c.id)||0}catch{}const nw=imgsOf(c.id).some(m=>m.kind!=='cover'&&(m.at||0)>Math.max(seen,Date.now()-7*864e5));return`<a class="cc" style="--i:${i}" href="#c-${esc(c.id)}" data-nm="${esc((c.name||'').toLowerCase())}">${nw?'<span class="newb" aria-label="새 이미지">NEW</span>':''}<div class="ph">${cov?`<img src="${esc(burl(cov))}" alt="" loading="lazy">`:su}</div><div class="nm"><span class="su">${su}</span><b>${esc(c.name)}</b><span class="n">${n}</span></div></a>`}).join(''):`<div class="empty">${ready?'아직 캐챗이 없어요.':'불러오는 중…'}</div>`;
     filterChars();
     return;
   }
@@ -1080,7 +1080,7 @@ function all(){renderHero();renderProfile();renderChars();renderQA();renderAdmin
 /* ---------- 라우팅 ---------- */
 function route(){
   let h=location.hash.slice(1);S.cur=null;
-  if(h.startsWith('c-')){S.cur=h.slice(2);h='chars'}
+  if(h.startsWith('c-')){S.cur=h.slice(2);h='chars';try{localStorage.setItem('seen-'+S.cur,String(Date.now()))}catch{}}
   if(!['profile','chars','news','vote','ask','admin'].includes(h))h='profile';
   S.view=h;
   for(const v of['profile','chars','news','vote','ask','admin'])$('v-'+v).hidden=v!==h;
