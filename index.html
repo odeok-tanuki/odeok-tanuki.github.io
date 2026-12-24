@@ -80,10 +80,10 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .drawbox p{margin:0;font-size:15px;color:var(--snow)}
 .drawbox a{color:var(--snow);font-weight:500}
 .drawbox{padding-bottom:14px}
-.fav{display:block;flex:none;border-radius:50%;overflow:hidden;border:2px solid #fff;box-shadow:0 0 0 2.5px var(--pc,var(--red));background:#fff}
-.fav img{width:100%;height:100%;object-fit:cover;display:block}
+.fav{display:block;flex:none;position:relative;border-radius:50%;overflow:hidden;box-shadow:0 0 0 2.5px var(--pc,var(--red));background:#fff}
+.fav img{position:absolute;display:block;max-width:none}
 .cbd .fav{width:52px;height:52px}.callist .fav{width:46px;height:46px}
-@media(max-width:640px){.cbd .fav{width:30px;height:30px;border-width:1.5px;box-shadow:0 0 0 2px var(--pc,var(--red))}}
+@media(max-width:640px){.cbd .fav{width:30px;height:30px;box-shadow:0 0 0 2px var(--pc,var(--red))}}
 .caladj{display:flex;justify-content:flex-end;max-width:860px;margin:-6px 0 10px}
 .caladj button{min-height:38px;font-size:13.5px;padding:0 14px;border-radius:999px}
 .caladj button.on{background:var(--red);color:#fff;border-color:var(--red)}
@@ -91,8 +91,11 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .fmod{position:fixed;inset:0;z-index:60;background:rgb(30 15 10/.45);display:grid;place-items:center;padding:20px}.fmod[hidden]{display:none}
 .fbox{width:min(340px,100%);background:var(--card,#fffaf0);border-radius:8px;padding:20px;box-shadow:0 20px 40px rgb(0 0 0/.3)}
 .fbox h4{font:700 17px Hahmlet,serif;margin:0 0 12px;text-align:center}
-.fprev{width:180px;height:180px;margin:0 auto 14px;cursor:grab;touch-action:none}.fprev:active{cursor:grabbing}
-.fprev .fav{width:180px;height:180px;border-width:3px;box-shadow:0 0 0 4px var(--pc,var(--red))}
+.fbox{width:min(420px,100%);user-select:none;-webkit-user-select:none}
+.fstage{position:relative;margin:0 auto 10px;max-width:100%;overflow:hidden;border-radius:6px;background:#eee;touch-action:none;user-select:none}
+.fstage img{display:block;width:100%;height:auto;pointer-events:none}
+.fcirc{position:absolute;border-radius:50%;box-shadow:0 0 0 2000px rgb(0 0 0/.45);outline:2.5px solid #fff;cursor:grab}.fcirc:active{cursor:grabbing}
+.fmini{display:flex;justify-content:center;margin:0 0 8px}.fmini .fav{width:72px;height:72px;box-shadow:0 0 0 3px var(--pc,var(--red))}
 .frow{display:grid;grid-template-columns:48px 1fr;align-items:center;gap:8px;margin:6px 0;font-size:13.5px}
 .frow input{width:100%;accent-color:var(--red)}
 .fbox .acts{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}.fbox .acts .rst{margin-right:auto}
@@ -731,7 +734,7 @@ button.pri:hover{background:#932a32}
 <div class="nmod" id="nmod" hidden role="dialog" aria-modal="true" aria-labelledby="nmH"><div class="nbox"><h4 id="nmH">이름 · 생일 수정</h4><label for="nmIn">이름</label><input id="nmIn" maxlength="40"><label>생일</label><div class="bdsel"><select id="nmM" aria-label="생일 월"><option value="">없음</option><option value="01">1월</option><option value="02">2월</option><option value="03">3월</option><option value="04">4월</option><option value="05">5월</option><option value="06">6월</option><option value="07">7월</option><option value="08">8월</option><option value="09">9월</option><option value="10">10월</option><option value="11">11월</option><option value="12">12월</option></select><select id="nmD" aria-label="생일 일"><option value="">-</option><option value="01">1일</option><option value="02">2일</option><option value="03">3일</option><option value="04">4일</option><option value="05">5일</option><option value="06">6일</option><option value="07">7일</option><option value="08">8일</option><option value="09">9일</option><option value="10">10일</option><option value="11">11일</option><option value="12">12일</option><option value="13">13일</option><option value="14">14일</option><option value="15">15일</option><option value="16">16일</option><option value="17">17일</option><option value="18">18일</option><option value="19">19일</option><option value="20">20일</option><option value="21">21일</option><option value="22">22일</option><option value="23">23일</option><option value="24">24일</option><option value="25">25일</option><option value="26">26일</option><option value="27">27일</option><option value="28">28일</option><option value="29">29일</option><option value="30">30일</option><option value="31">31일</option></select></div><div class="acts"><button id="nmNo">취소</button><button class="pri" id="nmOk">저장</button></div></div></div>
 <button class="bgm" id="bgm" aria-pressed="false" aria-label="배경음악 켜기"><span class="disc" aria-hidden="true"></span><span class="bl">BGM</span></button>
 <audio id="bgmA" src="bgm.mp4" loop preload="none"></audio>
-<div class="fmod" id="fmod" hidden role="dialog" aria-modal="true" aria-labelledby="fmH"><div class="fbox"><h4 id="fmH">얼굴 위치 조정</h4><div class="fprev" id="fPrev"></div><p class="fhint">사진을 끌어서 옮길 수 있어요</p><div class="frow"><label for="fZ">확대</label><input id="fZ" type="range" min="0.8" max="3" step="0.02"></div><div class="frow"><label for="fX">좌우</label><input id="fX" type="range" min="0" max="100" step="1"></div><div class="frow"><label for="fY">상하</label><input id="fY" type="range" min="0" max="100" step="1"></div><div class="acts"><button class="rst" id="fRst">초기화</button><button id="fNo">취소</button><button class="pri" id="fOk">저장</button></div></div></div>
+<div class="fmod" id="fmod" hidden role="dialog" aria-modal="true" aria-labelledby="fmH"><div class="fbox"><h4 id="fmH">얼굴 위치 조정</h4><div class="fstage" id="fStage"><img id="fImg" alt=""><div class="fcirc" id="fCirc"></div></div><div class="fmini" id="fPrev"></div><p class="fhint">동그라미를 끌어서 옮기고, 확대 막대로 크기를 바꿔요</p><div class="frow"><label for="fZ">확대</label><input id="fZ" type="range" min="1" max="4" step="0.02"></div><div class="frow"><label for="fX">좌우</label><input id="fX" type="range" min="0" max="100" step="1"></div><div class="frow"><label for="fY">상하</label><input id="fY" type="range" min="0" max="100" step="1"></div><div class="acts"><button class="rst" id="fRst">초기화</button><button id="fNo">취소</button><button class="pri" id="fOk">저장</button></div></div></div>
 <div class="toast" id="toast" hidden></div>
 <div class="ghsave" id="ghSave" hidden></div>
 <script>
@@ -1407,7 +1410,10 @@ $('askSend').addEventListener('click',async()=>{
 let calY=new Date().getFullYear(),calM=new Date().getMonth();
 function bdList(){const seen=new Set();return S.imgs.filter(m=>m.bday&&m.kind!=='b'&&!m.main).filter(m=>{const nm=String(m.label||'').replace(/^\P{L}+/u,'').trim();const k=nm+'|'+m.bday;if(seen.has(k))return false;seen.add(k);return true})
   .map(m=>({m,nm:String(m.label||'').replace(/^\P{L}+/u,'').trim()||'이름 없음',work:(S.chars.find(c=>c.id===m.char)||{}).name||'',mo:+m.bday.slice(0,2),dy:+m.bday.slice(3)}))}
-function favHtml(m){const fx=m.fx??50,fy=m.fy??(m.face?50:18),fz=m.fz??1;return`<span class="fav"><img src="${esc(burl(m.face||m.asset))}" alt="" loading="lazy" style="object-position:${fx}% ${fy}%;transform:scale(${fz});transform-origin:${fx}% ${fy}%"></span>`}
+function favBox(m){const w=m.fw||1,h=m.fh||1,mn=Math.min(w,h),z=m.fz??1,fx=m.fx??50,fy=m.fy??(m.face?50:18);const W=z*w/mn*100,H=z*h/mn*100;
+  let l=50-fx/100*W,t=50-fy/100*H;if(W>=100)l=Math.min(0,Math.max(100-W,l));if(H>=100)t=Math.min(0,Math.max(100-H,t));return{W,H,l,t}}
+function favHtml(m){if(!m.fw){const fx=m.fx??50,fy=m.fy??(m.face?50:18),fz=m.fz??1;return`<span class="fav"><img src="${esc(burl(m.face||m.asset))}" alt="" loading="lazy" style="position:static;width:100%;height:100%;object-fit:cover;object-position:${fx}% ${fy}%;transform:scale(${fz});transform-origin:${fx}% ${fy}%"></span>`}
+  const b=favBox(m);return`<span class="fav"><img src="${esc(burl(m.face))}" alt="" loading="lazy" style="width:${b.W.toFixed(2)}%;height:${b.H.toFixed(2)}%;left:${b.l.toFixed(2)}%;top:${b.t.toFixed(2)}%"></span>`}
 function renderCal(){if(!$('calGrid'))return;const L=bdList();const first=new Date(calY,calM,1),days=new Date(calY,calM+1,0).getDate(),st=first.getDay();
   const t=new Date(),isT=d=>t.getFullYear()===calY&&t.getMonth()===calM&&t.getDate()===d;
   $('calAdjWrap').hidden=!S.edit;$('calTitle').textContent=calY+'년 '+(calM+1)+'월';
@@ -1424,19 +1430,21 @@ let calAdj=false,fId=null;
 $('calAdj').onclick=()=>{calAdj=!calAdj;$('calAdj').classList.toggle('on',calAdj);$('calAdj').textContent=calAdj?'조정 끝내기':'얼굴 위치 조정';$('v-cal').classList.toggle('adj',calAdj);if(calAdj)toast('조정할 캐릭터 얼굴을 눌러주세요')};
 for(const id of['calGrid','calList'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;if(calAdj&&S.edit&&b.dataset.fid){fOpen(b.dataset.fid);return}location.hash='#c-'+b.dataset.c});
 function fCur(){return{fz:+$('fZ').value,fx:+$('fX').value,fy:+$('fY').value}}
-function fDraw(){const m=S.imgs.find(x=>x.id===fId);if(!m)return;$('fPrev').style.setProperty('--pc',m.pc||'#a8323a');$('fPrev').innerHTML=favHtml({...m,...fCur()})}
+function fDraw(){const m=S.imgs.find(x=>x.id===fId);if(!m)return;const v={...m,...fCur()};$('fPrev').style.setProperty('--pc',m.pc||'#a8323a');$('fPrev').innerHTML=favHtml(v);
+  const w=m.fw||1,h=m.fh||1,mn=Math.min(w,h),d=mn/v.fz;const b=favBox(v);const cx=(50-b.l)/b.W*100,cy=(50-b.t)/b.H*100;const c=$('fCirc');
+  c.style.width=(d/w*100)+'%';c.style.height=(d/h*100)+'%';c.style.left=(cx-d/w*50)+'%';c.style.top=(cy-d/h*50)+'%'}
 function fSet(z,x,y){$('fZ').value=z;$('fX').value=x;$('fY').value=y;fDraw()}
-function fOpen(id){const m=S.imgs.find(x=>x.id===id);if(!m)return;fId=id;$('fmH').textContent=(String(m.label||'').replace(/^\P{L}+/u,'').trim()||'얼굴')+' 위치 조정';fSet(m.fz??1,m.fx??50,m.fy??(m.face?50:18));$('fmod').hidden=false}
+function fOpen(id){const m=S.imgs.find(x=>x.id===id);if(!m)return;fId=id;$('fImg').src=burl(m.face||m.asset);$('fmH').textContent=(String(m.label||'').replace(/^\P{L}+/u,'').trim()||'얼굴')+' 위치 조정';fSet(m.fz??1,m.fx??50,m.fy??(m.face?50:18));$('fmod').hidden=false}
 for(const k of['fZ','fX','fY'])$(k).addEventListener('input',fDraw);
-$('fRst').onclick=()=>{const m=S.imgs.find(x=>x.id===fId);fSet(1,50,m&&m.face?50:18)};
+$('fRst').onclick=()=>{fSet(1,50,40)};
 $('fNo').onclick=()=>{$('fmod').hidden=true;fId=null};
 $('fmod').addEventListener('click',e=>{if(e.target.id==='fmod'){$('fmod').hidden=true;fId=null}});
 $('fOk').onclick=async()=>{const id=fId,v=fCur();$('fmod').hidden=true;fId=null;try{await db.doc('imgs/'+id).update({fz:+v.fz.toFixed(2),fx:Math.round(v.fx),fy:Math.round(v.fy)});toast('얼굴 위치를 저장했어요')}catch{toast('저장하지 못했어요')}};
-{let drag=null;const pv=$('fPrev');
- pv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,fx:+$('fX').value,fy:+$('fY').value};pv.setPointerCapture(e.pointerId)});
- pv.addEventListener('pointermove',e=>{if(!drag)return;const z=+$('fZ').value,k=100/(180*Math.max(z-.15,.35));$('fX').value=Math.max(0,Math.min(100,drag.fx-(e.clientX-drag.x)*k));$('fY').value=Math.max(0,Math.min(100,drag.fy-(e.clientY-drag.y)*k));fDraw()});
- pv.addEventListener('pointerup',()=>drag=null);pv.addEventListener('pointercancel',()=>drag=null);
- pv.addEventListener('wheel',e=>{e.preventDefault();$("fZ").value=Math.max(.8,Math.min(3,+$('fZ').value-e.deltaY*.002));fDraw()},{passive:false});}
+{let drag=null;const st=$('fStage');
+ st.addEventListener('pointerdown',e=>{const r=st.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,fx:+$('fX').value,fy:+$('fY').value,w:r.width,h:r.height};st.setPointerCapture(e.pointerId)});
+ st.addEventListener('pointermove',e=>{if(!drag)return;$('fX').value=Math.max(0,Math.min(100,drag.fx+(e.clientX-drag.x)/drag.w*100));$('fY').value=Math.max(0,Math.min(100,drag.fy+(e.clientY-drag.y)/drag.h*100));fDraw()});
+ st.addEventListener('pointerup',()=>drag=null);st.addEventListener('pointercancel',()=>drag=null);
+ st.addEventListener('wheel',e=>{e.preventDefault();$('fZ').value=Math.max(1,Math.min(4,+$('fZ').value-e.deltaY*.002));fDraw()},{passive:false});}
 
 /* ---------- 생일 ---------- */
 const bdTxt=b=>{const[m,d]=String(b).split('-');return +m+'월 '+(+d)+'일'};
