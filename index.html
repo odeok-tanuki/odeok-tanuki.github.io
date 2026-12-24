@@ -729,9 +729,10 @@ async function flush(){if(busy){flushT=setTimeout(flush,1500);return}if(!dirty&&
     const cm=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'사이트 내용 수정',tree:tree.sha,parents:[ref.object.sha]})});
     try{await gh('/git/refs/heads/'+BR,{method:'PATCH',body:JSON.stringify({sha:cm.sha})})}catch(e){if(e.status===422)continue;throw e}
     for(const[p]of entries)pend.delete(p);dirty=false;break}
+    if(dirty)throw new Error('conflict');
   }catch(e){window.toast?.(e.code==='notoken'?'관리 탭에서 깃허브 토큰을 먼저 넣어주세요':'저장하지 못했어요. 잠시 뒤 다시 시도해요');flushT=setTimeout(flush,8000)}
   finally{busy=false;status()}}
-function status(){const el=document.getElementById('ghSave');if(!el)return;const n=pend.size;el.hidden=!(dirty||n||busy);el.textContent=busy?'사이트에 저장하는 중…':'저장 대기 중…'}
+function status(){const el=document.getElementById('ghSave');if(!el)return;const n=pend.size;el.hidden=!(dirty||n||busy);el.textContent=busy?'사이트에 저장하는 중…':n?'사진 올리는 중… 창을 닫지 마세요':'곧 저장돼요…'}
 addEventListener('beforeunload',e=>{if(dirty||pend.size||busy){e.preventDefault();e.returnValue=''}});
 
 const mkSnap=(k,id)=>{const d=store[k][id];return{id,exists:!!d,data:()=>d?JSON.parse(JSON.stringify(d)):undefined,metadata:{fromCache:false}}};
