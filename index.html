@@ -87,21 +87,23 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .calnav{min-width:44px;min-height:44px;border-radius:50%;border:1.5px solid rgb(168 50 58/.4);background:#fff;color:var(--red);font-size:24px;line-height:1;padding:0}
 .calgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
 .calw{text-align:center;font-size:12.5px;font-weight:700;color:var(--sub);padding:4px 0}.calw.su{color:#b3202c}.calw.sa{color:#3b5f8a}
-.cald{min-width:0;min-height:92px;background:#fffdf7;border:1px solid rgb(168 50 58/.12);border-radius:6px;padding:5px;display:flex;flex-direction:column;gap:4px}
+.cald{min-width:0;min-height:108px;background:#fffdf7;border:1px solid rgb(168 50 58/.12);border-radius:6px;padding:5px;display:flex;flex-direction:column;gap:4px}
 .cald.out{background:transparent;border-color:transparent}
 .cald .n{font:600 13px Hahmlet,serif;color:var(--sub)}.cald.su .n{color:#b3202c}.cald.sa .n{color:#3b5f8a}
 .cald.today{border:2px solid var(--red)}.cald.today .n{color:var(--red);font-weight:700}
 .cald.has{background:#fff6dc}
-.cbd{display:flex;align-items:center;gap:5px;max-width:100%;min-width:0;border:0;background:none;padding:0;min-height:0;text-align:left;cursor:pointer;color:inherit;font:inherit}
-.cbd img{width:30px;height:30px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--red);flex:none;background:#eee}
-.cbd span{min-width:0;font:700 12px/1.25 "Gowun Dodum",sans-serif;color:#3a2a22;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cald .cbds{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;flex:1;align-content:center}
+.cbd{display:flex;flex-direction:column;align-items:center;gap:3px;max-width:100%;min-width:0;border:0;background:none;padding:0;min-height:0;cursor:pointer;color:inherit;font:inherit}
+.cbd img{width:52px;height:52px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--red);flex:none;background:#eee}
+.cbd span{max-width:100%;min-width:0;font:700 12px/1.25 "Gowun Dodum",sans-serif;color:#3a2a22;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
 .callist{list-style:none;margin:22px 0 0;padding:0;max-width:860px;display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
 .callist li button{display:flex;align-items:center;gap:12px;width:100%;background:var(--card);border:0;border-radius:10px;padding:10px 12px;box-shadow:0 3px 10px rgb(60 30 20/.08);text-align:left;cursor:pointer;min-height:64px}
 .callist img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:50% 18%;border:2px solid #fff;box-shadow:0 0 0 2px var(--red);flex:none}
 .callist .t{display:flex;flex-direction:column;min-width:0}.callist b{font:700 15px Hahmlet,serif}.callist small{color:var(--sub);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .callist .dd{margin-left:auto;font:700 18px Hahmlet,serif;color:var(--red);flex:none}
 .callist li.today button{background:#fff6b8}
-@media(max-width:640px){.calbox{padding:16px 8px 12px}.calgrid{gap:3px}.cald{min-height:58px;padding:3px;align-items:center}.cbd span{display:none}.cbd img{width:24px;height:24px}.cald .cbds{display:flex;flex-wrap:wrap;gap:2px;justify-content:center}}
+.cbd img.fc,.callist img.fc{object-position:50% 50%}
+@media(max-width:640px){.calbox{padding:16px 8px 12px}.calgrid{gap:3px}.cald{min-height:58px;padding:3px;align-items:center}.cbd img{width:30px;height:30px}.cbd span{font-size:9px;letter-spacing:-.03em}.cald{min-height:70px;padding:2px}.calgrid{gap:2px}.calbox{padding:16px 6px 10px}}
 .mc .cnw{display:flex;flex-direction:column;min-width:0}.mc .bd{display:block;font-size:12.5px;color:var(--sub);margin:2px 0 0;letter-spacing:.01em}.mc .bd.today{color:#b3202c;font-weight:700}
 .bdsel{display:flex;gap:8px}.bdsel select{flex:1}
 .bdaynow{display:flex;align-items:center;gap:8px;width:100%;margin:10px 0 0;padding:10px 14px;border:0;border-radius:8px;background:#fff6b8;color:#3a2a22;font:700 14px "Gowun Dodum",sans-serif;text-align:left;cursor:pointer;box-shadow:0 4px 10px rgb(60 30 20/.2);rotate:-1deg;animation:pop .5s}
@@ -1392,10 +1394,10 @@ function renderCal(){if(!$('calGrid'))return;const L=bdList();const first=new Da
   let h=['일','월','화','수','목','금','토'].map((w,i)=>`<div class="calw${i===0?' su':i===6?' sa':''}">${w}</div>`).join('');
   for(let i=0;i<st;i++)h+='<div class="cald out"></div>';
   for(let d=1;d<=days;d++){const wd=(st+d-1)%7;const who=L.filter(x=>x.mo===calM+1&&x.dy===d);
-    h+=`<div class="cald${wd===0?' su':wd===6?' sa':''}${isT(d)?' today':''}${who.length?' has':''}"><span class="n">${d}</span><div class="cbds">${who.map(x=>`<button class="cbd" data-c="${esc(x.m.char)}" title="${esc(x.nm+' · '+x.work)}"><img src="${esc(burl(x.m.asset))}" alt=""><span>${esc(x.nm)}</span></button>`).join('')}</div></div>`}
+    h+=`<div class="cald${wd===0?' su':wd===6?' sa':''}${isT(d)?' today':''}${who.length?' has':''}"><span class="n">${d}</span><div class="cbds">${who.map(x=>`<button class="cbd" data-c="${esc(x.m.char)}" title="${esc(x.nm+' · '+x.work)}"><img src="${esc(burl(x.m.face||x.m.asset))}" alt=""${x.m.face?' class="fc"':''}><span>${esc(x.nm)}</span></button>`).join('')}</div></div>`}
   $('calGrid').innerHTML=h;
   const ml=L.filter(x=>x.mo===calM+1).sort((a,b)=>a.dy-b.dy);
-  $('calList').innerHTML=ml.length?ml.map(x=>`<li class="${isT(x.dy)?'today':''}"><button data-c="${esc(x.m.char)}"><img src="${esc(burl(x.m.asset))}" alt=""><span class="t"><b>${esc(x.nm)}</b><small>${esc(x.work)}</small></span><span class="dd">${x.dy}일</span></button></li>`).join(''):'<li class="mut">이 달에는 생일인 캐릭터가 없어요.</li>'}
+  $('calList').innerHTML=ml.length?ml.map(x=>`<li class="${isT(x.dy)?'today':''}"><button data-c="${esc(x.m.char)}"><img src="${esc(burl(x.m.face||x.m.asset))}" alt=""${x.m.face?' class="fc"':''}><span class="t"><b>${esc(x.nm)}</b><small>${esc(x.work)}</small></span><span class="dd">${x.dy}일</span></button></li>`).join(''):'<li class="mut">이 달에는 생일인 캐릭터가 없어요.</li>'}
 $('calPrev').onclick=()=>{calM--;if(calM<0){calM=11;calY--}renderCal()};
 $('calNext').onclick=()=>{calM++;if(calM>11){calM=0;calY++}renderCal()};
 for(const id of['calGrid','calList'])$(id).addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(b)location.hash='#c-'+b.dataset.c});
