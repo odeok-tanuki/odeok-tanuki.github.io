@@ -1441,8 +1441,7 @@ let bpShown=false;
 let bpT0;function bdayPopup(){clearTimeout(bpT0);bpT0=setTimeout(bdayPopup0,600)}
 function bdayPopup0(){if(bpShown||!S.imgs.length||!S.chars.length)return;const t=todayMD();const seen=new Set();
   const L=S.imgs.filter(m=>m.bday===t&&m.kind!=='b'&&!m.main).filter(m=>{const n=String(m.label||'').replace(/^\P{L}+/u,'').trim();if(seen.has(n))return false;seen.add(n);return true});
-  if(!L.length)return;const key='bp-'+new Date().getFullYear()+t;try{if(localStorage.getItem(key)&&!location.search.includes('bday'))return}catch{}
-  bpShown=true;try{localStorage.setItem(key,'1')}catch{}
+  if(!L.length)return;bpShown=true;
   const nm=m=>String(m.label||'').replace(/^\P{L}+/u,'').trim();const ids=new Set(L.map(m=>m.id));const names=new Set(L.map(nm));
   const post=[...(S.news||[])].sort((a,b)=>(b.at||0)-(a.at||0)).find(n=>n.bday&&(ids.has(n.bday)||names.has(nm(S.imgs.find(x=>x.id===n.bday)||{}))));
   const m=L[0];$('bpop').style.setProperty('--pc',m.pc||'#b3202c');
