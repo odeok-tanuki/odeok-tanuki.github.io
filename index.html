@@ -40,6 +40,17 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 [hidden]{display:none!important}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.idx a[data-v=ask],.bnav a[data-v=ask]{position:relative}
+.nbadge{position:absolute;top:4px;right:4px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e0362c;color:#fff;font:700 11px/18px "Gowun Dodum",sans-serif;writing-mode:horizontal-tb;letter-spacing:0;box-shadow:0 0 0 2px #fff;animation:nbp 1.6s ease-in-out infinite}
+.bnav .nbadge{top:4px;right:calc(50% - 24px);box-shadow:0 0 0 1.5px #fff}
+@keyframes nbp{50%{transform:scale(1.15)}}
+.ansnote{position:fixed;z-index:60;right:22px;top:22px;display:flex;align-items:center;gap:12px;max-width:340px;padding:14px 16px;background:#fffdf5;border:2px solid #a8323a;border-radius:14px;box-shadow:0 10px 26px rgb(60 30 20/.28);font:600 14px/1.4 "Gowun Dodum",sans-serif;color:#3a2a22;animation:anin .45s cubic-bezier(.2,1.4,.4,1)}
+.ansnote .ic{font-size:28px}.ansnote b{color:#a8323a}
+.ansnote button{border:0;border-radius:999px;padding:8px 14px;background:#a8323a;color:#fff;font:700 13px "Gowun Dodum",sans-serif;cursor:pointer;white-space:nowrap}
+.ansnote .x{background:none;color:#9b8b80;padding:4px;font-size:16px}
+@keyframes anin{from{transform:translateY(-14px);opacity:0}}
+@media(max-width:860px){.ansnote{left:12px;right:12px;top:auto;bottom:88px;max-width:none}}
 </style>
 </head>
 <body data-v="profile">
@@ -1413,7 +1424,7 @@ async function checkCode(v){const out=$('myOut');v=String(v||'').trim().replace(
     const c=normCode(v);if(c.length===10){const sn=await db.doc('ans/'+await ansId(c.slice(0,5)+'-'+c.slice(5))).get();if(sn.exists){try{found.push(await unseal(c.slice(0,5)+'-'+c.slice(5),sn.data()))}catch{}}}
     if(!found.length){out.innerHTML='<p class="mut">아직 답변이 없어요. 암호를 질문할 때와 똑같이 적었는지 확인하고, 조금 뒤에 다시 와주세요.</p>';return}
     found.sort((a,b)=>(b.at||0)-(a.at||0));out.innerHTML='';let base=0;for(const r of found){out.appendChild(ansCard(r,base));base+=(r.imgs||[]).length}
-    myList(l=>[v,...l.filter(x=>x!==v&&typeof x==='string')].slice(0,5));renderMy()}
+    myList(l=>[v,...l.filter(x=>x!==v&&typeof x==='string')].slice(0,5));renderMy();markSeen(v,qs.docs.length)}
   catch{out.innerHTML='<p class="mut">지금은 확인할 수 없어요. 잠시 뒤 다시 해주세요.</p>'}}
 $('myGo').onclick=()=>checkCode($('myCode').value);
 $('myCode').addEventListener('keydown',e=>{if(e.key==='Enter')checkCode(e.target.value)});
@@ -1422,6 +1433,24 @@ $('myOut').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(
 function renderZz(){const z=S.imgs.filter(i=>i.req).sort((a,b)=>(b.at||0)-(a.at||0)).slice(0,24);S.zz=z;$('zzWrap').hidden=!z.length;$('zzG').innerHTML=z.map((m,i)=>`<button data-k="${i}"><img src="${esc(burl(m.asset))}" alt="" loading="lazy"></button>`).join('')}
 $('zzG').addEventListener('click',e=>{const b=e.target.closest('[data-k]');if(b)lbOpen(S.zz,+b.dataset.k)});
 renderMy();
+
+/* ---------- 답변 알림 ---------- */
+function seenMap(fn){let m={};try{m=JSON.parse(localStorage.getItem('ca-seen')||'{}')}catch{}if(fn){m=fn(m);try{localStorage.setItem('ca-seen',JSON.stringify(m))}catch{}}return m}
+let ansNew=[];
+async function pollAns(){if(!db||document.hidden)return;const l=myList().filter(x=>typeof x==='string');if(!l.length)return;
+  const seen=seenMap();const nw=[];
+  for(const c of l){try{const k=await nickK(c);const qs=await db.collection('ans').where('k','==',k).get();const n=qs.docs.length;if(n>(seen[k]||0))nw.push({c,k,n:n-(seen[k]||0)})}catch{}}
+  ansNew=nw;showAnsNote()}
+function showAnsNote(){const n=ansNew.reduce((a,x)=>a+x.n,0);
+  document.querySelectorAll('.idx a[data-v=ask],.bnav a[data-v=ask]').forEach(a=>{let b=a.querySelector('.nbadge');if(!n){b?.remove();return}if(!b){b=document.createElement('i');b.className='nbadge';a.appendChild(b)}b.textContent=n});
+  let el=$('ansNote');if(!n||sessionStorage.getItem('ca-note-x')==String(n)){el?.remove();return}
+  if(!el){el=document.createElement('div');el.id='ansNote';el.className='ansnote';el.setAttribute('role','status');document.body.appendChild(el)}
+  el.innerHTML=`<span class="ic">💌</span><span style="flex:1">보낸 질문에<br><b>답변이 ${n>1?n+'개 ':''}왔어요!</b></span><button data-go>확인하기</button><button class="x" data-x aria-label="닫기">✕</button>`}
+document.addEventListener('click',e=>{const el=e.target.closest('#ansNote');if(!el)return;
+  if(e.target.closest('[data-x]')){try{sessionStorage.setItem('ca-note-x',String(ansNew.reduce((a,x)=>a+x.n,0)))}catch{}el.remove();return}
+  if(e.target.closest('[data-go]')&&ansNew[0]){const c=ansNew[0].c;location.hash='ask';setTimeout(()=>{checkCode(c);$('myOut')?.scrollIntoView({behavior:'smooth',block:'center'})},300)}});
+async function markSeen(v,n){try{const k=await nickK(v);seenMap(m=>({...m,[k]:Math.max(m[k]||0,n)}));ansNew=ansNew.filter(x=>x.k!==k);showAnsNote()}catch{}}
+setTimeout(pollAns,2500);setInterval(pollAns,60000);
 
 /* ---------- 질문 보내기 ---------- */
 $('askSend').addEventListener('click',async()=>{
