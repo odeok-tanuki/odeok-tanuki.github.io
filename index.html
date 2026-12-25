@@ -1472,7 +1472,7 @@ $('askSend').addEventListener('click',async()=>{
  addEventListener('blur',()=>tabDown=false);}
 
 /* ---------- 생일 팝업 ---------- */
-function fillNwBd(){const s=$('nwBd');if(!s)return;const v=s.value;const seen=new Set();const L=S.imgs.filter(m=>m.bday&&m.kind!=='b'&&!m.main).filter(m=>{const n=String(m.label||'').replace(/^\P{L}+/u,'').trim();if(seen.has(n))return false;seen.add(n);return true});
+function fillNwBd(){const s=$('nwBd');if(!s)return;const v=s.value;const seen=new Set();const L=S.imgs.filter(m=>m.bday&&m.kind!=='b'&&!m.main).sort((a,b)=>String(a.bday).localeCompare(String(b.bday))).filter(m=>{const n=String(m.label||'').replace(/^\P{L}+/u,'').trim();if(seen.has(n))return false;seen.add(n);return true});
   s.innerHTML='<option value="">생일 글 아님</option>'+L.map(m=>`<option value="${esc(m.id)}">${esc(String(m.label||'').replace(/^\P{L}+/u,'').trim())} (${esc(bdTxt(m.bday))})</option>`).join('');if([...s.options].some(o=>o.value===v))s.value=v}
 function bdChime(){try{const ac=new (window.AudioContext||window.webkitAudioContext)();const play=()=>{const T=ac.currentTime+.05,out=ac.createGain();out.gain.value=.9;out.connect(ac.destination);
    for(const[dt,amp,f0]of[[0,.28,2600],[.05,.15,1800],[.11,.1,3200]]){const len=Math.floor(ac.sampleRate*.35),buf=ac.createBuffer(1,len,ac.sampleRate),d=buf.getChannelData(0);for(let k=0;k<len;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/len,3);
