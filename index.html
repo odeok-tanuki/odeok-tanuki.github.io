@@ -1232,7 +1232,6 @@ function lbOpen(set,i){S.lb=set;S.li=i;$('lb').hidden=false;$('lbDel').hidden=$(
 let edId=null;
 function pfHtml(m){const c=[['나이',m.age],['키',m.ht],['MBTI',m.mbti]].filter(x=>x[1]);let h='';
   if(c.length)h+=`<span class="pfx" style="grid-template-columns:repeat(${c.length},1fr)">${c.map(([k,v])=>`<span><small>${k}</small><b>${esc(v)}</b></span>`).join('')}</span>`;
-  if(m.fl)h+=`<span class="pfl">🌸 ${esc(m.fl)}${m.flm?' · '+esc(m.flm):''}</span>`;
   if(m.fam)h+=`<span class="pfam"><small>👪 가족관계</small><span class="pre">${esc(m.fam)}</span></span>`;
   return h?`<span class="pfw">${h}</span>`:''}
 function edOpen(id){const m=S.imgs.find(x=>x.id===id);if(!m)return;edId=id;$('nmIn').value=m.label||'';const[bm,bd]=(m.bday||'-').split('-');$('nmM').value=bm||'';$('nmD').value=bd||'';$('nmAg').value=m.age||'';$('nmHt').value=m.ht||'';$('nmMb').value=m.mbti||'';$('nmFl').value=m.fl||'';$('nmFm').value=m.flm||'';$('nmFam').value=m.fam||'';$('nmod').hidden=false;$('nmIn').focus();$('nmIn').select()}
