@@ -1160,7 +1160,7 @@ function renderAdmin(){
   if(renderAdmin.ibKey!==ibKey){renderAdmin.ibKey=ibKey;
   keep($('inbox'),()=>{$('inbox').innerHTML=ib.length?ib.map(q=>{const id=esc(q.id);return`<div class="inq"><div class="pre" style="font-weight:700">${esc(q.q)}</div><span class="mut">${esc(fmt(q.at))}${q.pw?' · 질문한 사람만 볼 수 있게 전달돼요':q.nick?' · 닉네임 '+esc(q.nick)+'(으)로만 볼 수 있게 전달돼요':q.code?' · 질문자만 볼 수 있게 전달돼요':' · 예전 질문이라 공개 답변으로 올라가요'}</span><textarea id="ans-${id}" placeholder="답변 쓰기" style="margin-top:8px;min-height:70px"></textarea>
   <label for="af-${id}" style="margin:10px 0 4px">짤 첨부 (선택, 여러 장 가능)</label><input type="file" id="af-${id}" accept="image/*" multiple>
-  <div class="opt"><div><label for="ac-${id}">캐챗 탭에도 올리기</label><select id="ac-${id}" data-ac="${id}"><option value="">올리지 않기</option>${opts}</select></div><div><label for="am-${id}">어느 카드에</label><select id="am-${id}"><option value="">새 카드 (짤뽑)</option></select></div></div>
+  
   <div class="acts"><button class="pri" data-ans="${id}">답변 보내기</button><button data-deli="${id}">삭제</button></div><p class="log" id="al-${id}"></p></div>`}).join(''):'<p class="mut">새 질문이 없어요.</p>'});}
 }
 let formFilled=false;
@@ -1375,17 +1375,12 @@ $('cAdmin').addEventListener('click',async e=>{
   if(s){const id=s.dataset.savec;try{await db.doc('chars/'+id).update({name:$('cn-'+id).value.trim()||'이름 없음',desc:$('cd-'+id).value.trim()});toast('저장했어요')}catch{toast('저장하지 못했어요')}}
   if(d){const id=d.dataset.delc;twoClick(d,'사진까지 삭제?',async()=>{try{for(const m of imgsOf(id)){await db.doc('imgs/'+m.id).delete();try{await assets.delete(m.asset)}catch{}}await db.doc('chars/'+id).delete();toast('삭제했어요')}catch{toast('삭제하지 못했어요')}})}
 });
-$('inbox').addEventListener('change',e=>{const s2=e.target.closest('select[data-ac]');if(!s2)return;const m=$('am-'+s2.dataset.ac);m.innerHTML='<option value="">새 카드 (짤뽑)</option>'+(s2.value?mainsOf(s2.value).map((x,i)=>`<option value="${esc(x.id)}">${esc([x.emoji,x.label].filter(Boolean).join(' ')||('No.'+(i+1)))}의 B컷으로</option>`).join(''):'')});
 $('inbox').addEventListener('click',async e=>{
   const a=e.target.closest('[data-ans]'),d=e.target.closest('[data-deli]');
   if(a){const id=a.dataset.ans,q=S.inbox.find(x=>x.id===id),t=$('ans-'+id).value.trim(),files=[...($('af-'+id).files||[])];
     if(!t&&!files.length)return toast('답변이나 짤을 넣어주세요');a.disabled=true;const log=$('al-'+id);
-    try{const ch=$('ac-'+id).value,mainSel=$('am-'+id).value,ids=[];let mainId=mainSel||null;const base=Date.now();
-      for(let k=0;k<files.length;k++){log.textContent=`짤 올리는 중 ${k+1}/${files.length}`;const c=await clean(files[k],files[k].name);const up=await assets.upload(c.blob);ids.push(up.id);
-        if(ch){const did=mkid();const d={char:ch,asset:up.id,w:c.w,h:c.h,at:base+k,src:'request',req:true};
-          if(mainId){d.kind='b';d.main=mainId}else{d.kind='main';d.label='짤뽑';d.emoji='🎁';mainId=did}
-          await db.doc('imgs/'+did).set(d)}
-        else await db.doc('imgs/'+mkid()).set({char:'',asset:up.id,w:c.w,h:c.h,at:base+k,src:'request',req:true,kind:'req'})}
+    try{const ids=[];
+      for(let k=0;k<files.length;k++){log.textContent=`짤 올리는 중 ${k+1}/${files.length}`;const c=await clean(files[k],files[k].name);const up=await assets.upload(c.blob);ids.push(up.id);}
       if(q.pw||q.nick){const aid=await db.doc('ans/'+mkid()).set(await sealN(q.pw||q.nick,{q:q.q,a:t,imgs:ids,at:Date.now()}));try{await window.__gh.answered.add({q:q.q,a:t,imgs:ids,qat:q.at||null,aat:Date.now(),ans_id:aid||null})}catch(e){toast('답변은 전달했지만 목록에 저장하지 못했어요 ('+(e?.message||e)+')')}loadAnswered()}
       else if(q.code){const box=await seal(q.code,{q:q.q,a:t,imgs:ids,at:Date.now()});await db.doc('ans/'+await ansId(q.code)).set(box)}
       else await db.doc('qs/'+id).set({q:q.q,a:t,at:q.at||0,aat:Date.now(),imgs:ids});
