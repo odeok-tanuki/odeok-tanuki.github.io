@@ -835,24 +835,26 @@ async function load(){
   if(!j){const r=await fetch('data.json?t='+Date.now(),{cache:'no-store'});j=await r.json()}
   for(const k of CONTENT)store[k]=j[k]||{};
 }
-const pend=new Map();let dirty=false,flushT=null,busy=false;
+const pend=new Map(),ops=[];let dirty=false,flushT=null,busy=false;
 function stage(){dirty=true;clearTimeout(flushT);flushT=setTimeout(flush,2500);status()}
 async function blobB64(b){const u=new Uint8Array(await b.arrayBuffer());let s='';for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode(...u.subarray(i,i+0x8000));return btoa(s)}
 async function putBlob(path,blob){const p=(async()=>{const j=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:await blobB64(blob),encoding:'base64'})});return j.sha})();pend.set(path,p);p.catch(()=>{});stage();return p}
 function delFile(path){pend.set(path,Promise.resolve(null));stage()}
 async function flush(){if(busy){flushT=setTimeout(flush,1500);return}if(!dirty&&!pend.size)return;busy=true;status();
-  try{for(let tries=0;tries<4;tries++){
+  let ok=false;try{for(let tries=0;tries<4;tries++){
     const entries=[];for(const[p,sp]of pend)entries.push({path:p,mode:'100644',type:'blob',sha:await sp});
-    const snap={};for(const k of CONTENT)snap[k]=store[k];
+    const ref=await gh('/git/ref/heads/'+BR);const base=await gh('/git/commits/'+ref.object.sha);
+    /* 최신 data.json 위에 이 창에서 바꾼 것만 다시 적용 (다른 곳에서 바꾼 내용이 지워지지 않게) */
+    const nOps=ops.length;let cur=null;try{const r=await fetch(GH+'/contents/data.json?ref='+ref.object.sha,{headers:{Authorization:'Bearer '+ghTok,Accept:'application/vnd.github.raw+json'}});if(r.ok)cur=await r.json()}catch{}
+    const snap={};if(cur){for(const k of CONTENT)snap[k]=cur[k]||{};for(const o of ops.slice(0,nOps)){const c=snap[o.k];if(o.t==='set')c[o.id]=o.d;else if(o.t==='up'){if(c[o.id])Object.assign(c[o.id],o.d)}else delete c[o.id]}}else for(const k of CONTENT)snap[k]=store[k];
     const js=new Blob([JSON.stringify({v:1,...snap})],{type:'application/json'});
     const dj=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:await blobB64(js),encoding:'base64'})});
     entries.push({path:'data.json',mode:'100644',type:'blob',sha:dj.sha});
-    const ref=await gh('/git/ref/heads/'+BR);const base=await gh('/git/commits/'+ref.object.sha);
     const tree=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:base.tree.sha,tree:entries})});
     const cm=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:'사이트 내용 수정',tree:tree.sha,parents:[ref.object.sha],author:{name:OWNER,email:OWNER+'@users.noreply.github.com',date:new Date().toISOString()}})});
     try{await gh('/git/refs/heads/'+BR,{method:'PATCH',body:JSON.stringify({sha:cm.sha})})}catch(e){if(e.status===422)continue;throw e}
-    for(const e of entries)pend.delete(e.path);dirty=false;break}
-    if(dirty)throw new Error('conflict');
+    for(const e of entries)pend.delete(e.path);ops.splice(0,nOps);dirty=ops.length>0;if(cur){for(const k of CONTENT){const c=JSON.parse(JSON.stringify(snap[k]));for(const o of ops){if(o.k!==k)continue;if(o.t==='set')c[o.id]=o.d;else if(o.t==='up'){if(c[o.id])Object.assign(c[o.id],o.d)}else delete c[o.id]}store[k]=c;notify(k)}}ok=true;if(dirty)stage();break}
+    if(!ok)throw new Error('conflict');
   }catch(e){window.toast?.(e.code==='notoken'?'관리 탭에서 깃허브 토큰을 먼저 넣어주세요':'저장하지 못했어요. 잠시 뒤 다시 시도해요');flushT=setTimeout(flush,8000)}
   finally{busy=false;status()}}
 function status(){const el=document.getElementById('ghSave');if(!el)return;const n=pend.size;el.hidden=!(dirty||n||busy);el.textContent=busy?'사이트에 저장하는 중…':n?'사진 올리는 중… 창을 닫지 마세요':'곧 저장돼요…'}
@@ -878,9 +880,9 @@ function doc(path){const[k,id]=path.split('/');
   if(CONTENT.includes(k))return{
     get:async()=>{await loaded;return mkSnap(k,id)},
     onSnapshot:(fn,err)=>{const s={k,fn:()=>fn(mkSnap(k,id))};subs.push(s);loaded.then(s.fn,err);return()=>subs.splice(subs.indexOf(s),1)},
-    set:async d=>{store[k][id]=JSON.parse(JSON.stringify(d));notify(k);stage()},
-    update:async d=>{if(!store[k][id])throw new Error('없는 항목');Object.assign(store[k][id],JSON.parse(JSON.stringify(d)));notify(k);stage()},
-    delete:async()=>{delete store[k][id];notify(k);stage()}};
+    set:async d=>{store[k][id]=JSON.parse(JSON.stringify(d));ops.push({t:'set',k,id,d:JSON.parse(JSON.stringify(d))});notify(k);stage()},
+    update:async d=>{if(!store[k][id])throw new Error('없는 항목');Object.assign(store[k][id],JSON.parse(JSON.stringify(d)));ops.push({t:'up',k,id,d:JSON.parse(JSON.stringify(d))});notify(k);stage()},
+    delete:async()=>{delete store[k][id];ops.push({t:'del',k,id});notify(k);stage()}};
   if(k==='votes')return{set:async d=>{await sb('rpc/set_vote',{method:'POST',body:{device:dev,picks:d.chars||[]}});await pushVotes()}};
   if(k==='inbox')return{set:async d=>{await sb('inbox',{method:'POST',body:{q:d.q,pw:d.pw||d.nick||'',at:d.at||Date.now()},prefer:'return=minimal'})},
     delete:async()=>{await sb('inbox?id=eq.'+encodeURIComponent(id),{method:'DELETE',admin:true});pushInbox()}};
