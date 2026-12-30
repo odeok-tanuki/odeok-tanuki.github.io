@@ -69,7 +69,8 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .pzset{max-width:720px}.pzgame{max-width:1000px}
 .pzrow{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 .pzrow label,.pzl{font-weight:700;color:var(--ink);min-width:64px}
-#pzChar{flex:1;min-width:200px;max-width:360px}
+#pzChar{flex:1;min-width:180px;max-width:320px}#pzWho{flex:1;min-width:140px;max-width:240px}
+.jzarea.nogh .jzboard::before{opacity:0}.jzarea.nogh.peek .jzboard::before{opacity:.95}.jzarea.nogh.won .jzboard::before{opacity:1}
 .pzn{display:flex;gap:8px;flex-wrap:wrap}
 .pzn button{border:1.5px dashed rgb(168 50 58/.45);background:#fffdf5;color:#a8323a;border-radius:999px;padding:7px 14px;font:700 14px "Gowun Dodum",sans-serif;cursor:pointer}
 .pzn button[aria-checked=true]{background:#a8323a;color:#fff;border-style:solid}
@@ -499,8 +500,9 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
 <section id="v-puz" hidden>
   <div class="sh"><h2><span>❖</span>B컷 퍼즐</h2><span class="it">Puzzle</span></div>
   <div class="pzset" id="pzSet">
-    <div class="pzrow"><label for="pzChar">캐챗</label><select id="pzChar"></select></div>
+    <div class="pzrow"><label for="pzChar">캐챗</label><select id="pzChar"></select><select id="pzWho" aria-label="캐릭터"></select></div>
     <div class="pzrow"><span class="pzl">방식</span><div class="pzn" id="pzMode" role="radiogroup" aria-label="퍼즐 방식"><button type="button" role="radio" aria-checked="true" data-md="j">🧩 일반 퍼즐</button><button type="button" role="radio" aria-checked="false" data-md="s">🔀 자리 바꾸기</button></div></div>
+    <div class="pzrow" id="pzHintRow"><span class="pzl">밑그림</span><div class="pzn" id="pzGh" role="radiogroup" aria-label="판에 깔리는 밑그림"><button type="button" role="radio" aria-checked="true" data-gh="1">반투명하게 보기</button><button type="button" role="radio" aria-checked="false" data-gh="0">안 보기</button></div></div>
     <div class="pzrow"><span class="pzl">퍼즐 개수</span><div class="pzn" id="pzN" role="radiogroup" aria-label="퍼즐 개수"></div></div>
     <p class="pzl" style="margin:16px 0 8px">그림 고르기</p>
     <div class="pzpick" id="pzPick"></div>
@@ -1282,7 +1284,7 @@ function crumbs(sub){const v=S.view;let html=`<a href="#profile">Home</a> / `;ht
 addEventListener('hashchange',()=>{$('sv').hidden=true;route();$('page').scrollTop=0;if(innerWidth<=860)scrollTo(0,0)});
 
 /* ---------- B컷 퍼즐 ---------- */
-const PZ={md:'j',n:3,img:null,cols:3,rows:3,ord:[],moves:0,t0:0,tm:null,sel:-1,won:false};
+const PZ={gh:1,md:'j',n:3,img:null,cols:3,rows:3,ord:[],moves:0,t0:0,tm:null,sel:-1,won:false};
 const PZN=[3,4,5,6,8,10,12,15];
 function pzRecs(){try{return JSON.parse(localStorage.getItem('pz-rec')||'{}')}catch{return{}}}
 function pzFmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -1293,9 +1295,13 @@ function renderPuz(){const sel=$('pzChar');if(!sel)return;
   $('pzN').innerHTML=PZN.map(n=>`<button type="button" role="radio" aria-checked="${PZ.n===n}" data-n="${n}">${n*n}조각</button>`).join('');
   pzPick()}
 function pzPick(){const id=$('pzChar').value;const rec=pzRecs();
-  const L=S.imgs.filter(m=>m.char===id&&m.kind==='b').sort((a,b)=>(a.at||0)-(b.at||0));
+  const W=$('pzWho'),wv=W.value,ms=S.imgs.filter(m=>m.char===id&&m.kind==='main'&&S.imgs.some(b=>b.kind==='b'&&b.main===m.id)).sort((a,b)=>(a.at||0)-(b.at||0));
+  W.innerHTML='<option value="">전체 캐릭터</option>'+ms.map(m=>`<option value="${esc(m.id)}">${esc(String(m.label||'').trim()||'이름 없음')}</option>`).join('');W.hidden=ms.length<2;W.value=ms.some(m=>m.id===wv)?wv:'';
+  $('pzHintRow').hidden=PZ.md!=='j';
+  const L=S.imgs.filter(m=>m.char===id&&m.kind==='b'&&(!W.value||m.main===W.value)).sort((a,b)=>(a.at||0)-(b.at||0));
   $('pzPick').innerHTML=L.map(m=>{const r=rec[m.id+'_'+PZ.n+(PZ.md==='j'?'j':'')];return`<button data-pz="${esc(m.id)}" aria-label="이 그림으로 퍼즐"><img src="${esc(burl(m.asset))}" alt="" loading="lazy">${r?`<span class="rec">🏆 ${PZ.md==='j'?'':r.m+'회 · '}${pzFmt(r.t)}</span>`:''}</button>`}).join('')||'<p class="mut">B컷이 없어요</p>'}
-$('pzChar').addEventListener('change',pzPick);
+$('pzChar').addEventListener('change',()=>{$('pzWho').value='';pzPick()});$('pzWho').addEventListener('change',pzPick);
+$('pzGh').addEventListener('click',e=>{const b=e.target.closest('[data-gh]');if(!b)return;PZ.gh=+b.dataset.gh;$('pzGh').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));$('jzArea').classList.toggle('nogh',!PZ.gh)});
 $('pzMode').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;PZ.md=b.dataset.md;$('pzMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));pzPick()});
 $('pzN').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;PZ.n=+b.dataset.n;$('pzN').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));pzPick()});
 $('pzPick').addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(!b)return;const m=S.imgs.find(x=>x.id===b.dataset.pz);if(m)pzStart(m)});
@@ -1329,7 +1335,7 @@ const jzDesk=()=>innerWidth>860;
 function jzStart(){const n=PZ.n,img=new Image();JZ.img=img;JZ.P=[];
   JZ.H=[...Array(n)].map(()=>[...Array(n)].map(()=>Math.random()<.5?1:-1));JZ.V=[...Array(n)].map(()=>[...Array(n)].map(()=>Math.random()<.5?1:-1));
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)JZ.P.push({r,c,fx:Math.random(),fy:Math.random(),lk:false,z:0,k:Math.random()});
-  $('jzArea').classList.remove('won','peek');img.onload=()=>{jzLayout();pzStat()};img.src=burl(PZ.img.asset)}
+  $('jzArea').classList.remove('won','peek');$('jzArea').classList.toggle('nogh',!PZ.gh);img.onload=()=>{jzLayout();pzStat()};img.src=burl(PZ.img.asset)}
 /* PC: 왼쪽에 뜨는 조각 상자 */
 function jzTrayBox(){let T=$('jzTray');if(!T){T=document.createElement('div');T.id='jzTray';T.className='jztray';T.innerHTML='<p class="jzth">🧩 조각 상자 <span id="jzLeft"></span></p><div class="jztin" id="jzTin"></div>';document.body.appendChild(T)}return T}
 function jzTrayShow(){const T=$('jzTray');if(!T)return;const on=location.hash==='#puz'&&!$('pzGame').hidden&&PZ.md==='j'&&jzDesk()&&!PZ.won;T.hidden=!on;
