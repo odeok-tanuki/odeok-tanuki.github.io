@@ -1483,25 +1483,25 @@ function gmFace(g,m,x,y,r,ring=true){const im=gmImg(m);g.save();g.beginPath();g.
   if(ring){g.beginPath();g.arc(x,y,r-1,0,Math.PI*2);g.lineWidth=Math.max(2,r*.08);g.strokeStyle=m.pc||'#a8323a';g.stroke()}}
 /* ---------- 수박게임 ---------- */
 const SK={on:false,raf:0,B:[],lv:[],W:0,H:0,x:0,next:0,cur:0,cool:0,score:0,over:false,top:0,key:''};
-function skOpts(){const sel=$('skChar'),v=sel.value;const cs=charsSorted().map(c=>({c,n:faceMains().filter(m=>m.char===c.id).length})).filter(x=>x.n>=3);
-  sel.innerHTML='<option value="*">🎲 전체 캐릭터 섞기</option>'+cs.map(x=>`<option value="${esc(x.c.id)}">${esc(x.c.name)} (${x.n}명)</option>`).join('');if([...sel.options].some(o=>o.value===v))sel.value=v}
-function skLevels(){const v=$('skChar').value;let L=faceMains();if(v&&v!=='*')L=L.filter(m=>m.char===v).sort((a,b)=>(a.at||0)-(b.at||0));else{L=[...L].sort(()=>Math.random()-.5).slice(0,9)}
-  return L.slice(0,11)}
+function skOpts(){const sel=$('skChar'),v=sel.value;const cs=charsSorted().map(c=>({c,n:faceMains().filter(m=>m.char===c.id).length,k:faceMains().filter(m=>m.char===c.id).reduce((a,m)=>a+1+(m.sk&&m.sk.a?1:0),0)})).filter(x=>x.k>=4);
+  sel.innerHTML='<option value="*">🎲 전체 캐릭터 섞기</option>'+cs.map(x=>`<option value="${esc(x.c.id)}">${esc(x.c.name)} (${x.k}단계)</option>`).join('');if([...sel.options].some(o=>o.value===v))sel.value=v}
+function skLevels(){const v=$('skChar').value;let L=faceMains();const one=v&&v!=='*';if(one)L=L.filter(m=>m.char===v).sort((a,b)=>(a.at||0)-(b.at||0));else L=[...L].sort(()=>Math.random()-.5);
+  const out=[];for(const m of L){out.push({m,big:false});if(m.sk&&m.sk.a)out.push({m,big:true});if(!one&&out.length>=10)break}return out.slice(0,14)}
 function skInit(){skOpts();$('skAdm').hidden=!S.edit;if(!SK.on)skNew()}
 $('skChar').addEventListener('change',()=>skNew());
-function skNew(){skStop();const wrap=$('gSk').clientWidth||360,W=Math.min(wrap-6,440),H=Math.round(W*1.3),cv=$('skCv'),dpr=Math.min(devicePixelRatio||1,2);
+function skNew(){skStop();const wrap=$('gSk').clientWidth||360,W=Math.min(wrap-6,440),H=Math.round(W*1.22),cv=$('skCv'),dpr=Math.min(devicePixelRatio||1,2);
   cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
-  const lv=skLevels(),n=lv.length,rmin=W*.05,rmax=W*.24;
-  SK.lv=lv.map((m,i)=>({m,r:rmin*Math.pow(rmax/rmin,n>1?i/(n-1):0)}));lv.forEach(gmImg);lv.forEach(m=>{if(m.sk&&m.sk.a)gmImg({face:m.sk.a})});
-  Object.assign(SK,{B:[],W,H,x:W/2,top:H*.16,score:0,over:false,cool:0,key:'sk-best-'+($('skChar').value||'*'),cur:skRand(),next:skRand(),on:true});
+  const lv=skLevels(),n=lv.length,rmin=W*.05,rmax=W*.25;
+  SK.lv=lv.map((e,i)=>({m:e.m,big:e.big,r:rmin*Math.pow(rmax/rmin,n>1?i/(n-1):0)}));lv.forEach(e=>{gmImg(e.m);if(e.big)gmImg({face:e.m.sk.a})});
+  Object.assign(SK,{B:[],W,H,x:W/2,top:H*.18,score:0,over:false,cool:0,key:'sk-best-'+($('skChar').value||'*'),cur:skRand(),next:skRand(),on:true});
   $('skOver').hidden=true;skHud();skLadder();let last=performance.now();
   const loop=t=>{const dt=Math.min(32,t-last)/16.67;last=t;skStep(dt);skDraw();SK.raf=requestAnimationFrame(loop)};SK.raf=requestAnimationFrame(loop)}
 function skStop(){cancelAnimationFrame(SK.raf);SK.on=false}
-function skRand(){return Math.floor(Math.random()*Math.min(4,Math.max(1,SK.lv.length-2)))}
+function skRand(){const k=Math.min(3,Math.max(1,SK.lv.length-3));return Math.floor(Math.pow(Math.random(),1.4)*k)}
 function skHud(){$('skScore').textContent='점수 '+SK.score.toLocaleString();const b=+localStorage.getItem(SK.key)||0;$('skBest').textContent=b?'🏆 '+b.toLocaleString():'';
-  const g=$('skNext').getContext('2d');g.clearRect(0,0,64,64);const L=SK.lv[SK.next];if(L)gmFace(g,L.m,32,32,28)}
+  const g=$('skNext').getContext('2d');g.clearRect(0,0,64,64);if(SK.lv[SK.next])gmFace(g,skM(SK.next),32,32,28)}
 function skLadder(){$('skLad').innerHTML=SK.lv.map((_,i)=>`<canvas width="52" height="52" data-i="${i}"></canvas>${i<SK.lv.length-1?'›':''}`).join('');
-  const draw=()=>$('skLad').querySelectorAll('canvas').forEach(c=>{const g=c.getContext('2d');g.clearRect(0,0,52,52);gmFace(g,skM(+c.dataset.i,+c.dataset.i>0),26,26,23)});draw();setTimeout(draw,600);setTimeout(draw,1600)}
+  const draw=()=>$('skLad').querySelectorAll('canvas').forEach(c=>{const g=c.getContext('2d');g.clearRect(0,0,52,52);gmFace(g,skM(+c.dataset.i),26,26,23)});draw();setTimeout(draw,600);setTimeout(draw,1600)}
 function skDrop(){if(SK.over||SK.cool>0)return;const L=SK.lv[SK.cur];if(!L)return;const x=Math.max(L.r,Math.min(SK.W-L.r,SK.x));
   SK.B.push({x,y:SK.top-L.r-4,vx:0,vy:0,l:SK.cur,r:L.r,age:0});SK.cur=SK.next;SK.next=skRand();SK.cool=28;skHud();pzSnd(420,300,.08,.14)}
 function skStep(dt){if(SK.over)return;SK.cool-=dt;const B=SK.B,W=SK.W,H=SK.H,G=.32;
@@ -1509,7 +1509,7 @@ function skStep(dt){if(SK.over)return;SK.cool-=dt;const B=SK.B,W=SK.W,H=SK.H,G=.
   for(let it=0;it<6;it++){
     for(const b of B){if(b.x<b.r){b.x=b.r;b.vx=Math.abs(b.vx)*.3}if(b.x>W-b.r){b.x=W-b.r;b.vx=-Math.abs(b.vx)*.3}if(b.y>H-b.r){b.y=H-b.r;b.vy=-Math.abs(b.vy)*.15;b.vx*=.92}}
     for(let i=0;i<B.length;i++)for(let j=i+1;j<B.length;j++){const a=B[i],c=B[j];const dx=c.x-a.x,dy=c.y-a.y,d=Math.hypot(dx,dy)||.01,ov=a.r+c.r-d;if(ov<=0)continue;
-      if(a.l===c.l&&!a.dead&&!c.dead&&a.l<SK.lv.length-1){a.dead=c.dead=true;const nl=a.l+1,L=SK.lv[nl];B.push({x:(a.x+c.x)/2,y:(a.y+c.y)/2,vx:0,vy:-1,l:nl,r:L.r,age:20,pop:1,big:1});SK.score+=(nl+1)*(nl+2)/2*10;skHud();pzSnd(520+nl*80,760+nl*90,.14,.2);continue}
+      if(a.l===c.l&&!a.dead&&!c.dead&&a.l<SK.lv.length-1){a.dead=c.dead=true;const nl=a.l+1,L=SK.lv[nl];B.push({x:(a.x+c.x)/2,y:(a.y+c.y)/2,vx:0,vy:-1,l:nl,r:L.r,age:20,pop:1});SK.score+=(nl+1)*(nl+2)/2*10;skHud();pzSnd(520+nl*80,760+nl*90,.14,.2);continue}
       if(a.l===c.l&&a.l===SK.lv.length-1&&!a.dead&&!c.dead){a.dead=c.dead=true;SK.score+=500;skHud();[784,988,1175].forEach((f,k)=>setTimeout(()=>pzSnd(f,f,.2,.15),k*90));continue}
       const nx=dx/d,ny=dy/d,ma=a.r*a.r,mc=c.r*c.r,ta=mc/(ma+mc),tc=ma/(ma+mc);a.x-=nx*ov*ta;a.y-=ny*ov*ta;c.x+=nx*ov*tc;c.y+=ny*ov*tc;
       const rv=(c.vx-a.vx)*nx+(c.vy-a.vy)*ny;if(rv<0){const jj=-(1.15)*rv/(1/ma+1/mc);a.vx-=jj*nx/ma;a.vy-=jj*ny/ma;c.vx+=jj*nx/mc;c.vy+=jj*ny/mc}}
@@ -1518,11 +1518,11 @@ function skStep(dt){if(SK.over)return;SK.cool-=dt;const B=SK.B,W=SK.W,H=SK.H,G=.
   const bad=B.some(b=>b.age>90&&b.y-b.r<SK.top&&Math.abs(b.vy)<1);SK.danger=bad?(SK.danger||0)+dt:0;
   if(SK.danger>70){SK.over=true;const best=+localStorage.getItem(SK.key)||0,nb=SK.score>best;if(nb)try{localStorage.setItem(SK.key,SK.score)}catch{}
     $('skOver').innerHTML=`<b>게임 끝!</b><br>점수 ${SK.score.toLocaleString()}${nb&&SK.score?'<br>🏆 최고 기록!':''}<br><button id="skAgain">다시 하기</button>`;$('skOver').hidden=false;skHud();[523,440,349].forEach((f,i)=>setTimeout(()=>pzSnd(f,f*.98,.25,.15),i*140))}}
-const skM=(i,big)=>{const L=SK.lv[i],m=S.imgs.find(x=>x.id===L.m.id)||L.m;return(big&&m.sk&&m.sk.a)?{pc:m.pc,face:m.sk.a,fw:m.sk.w,fh:m.sk.h,fz:m.sk.z,fx:m.sk.x,fy:m.sk.y}:m};
+const skM=(i)=>{const L=SK.lv[i],m=S.imgs.find(x=>x.id===L.m.id)||L.m;return(L.big&&m.sk&&m.sk.a)?{pc:m.pc,face:m.sk.a,fw:m.sk.w,fh:m.sk.h,fz:m.sk.z,fx:m.sk.x,fy:m.sk.y}:m};
 function skDraw(){const g=$('skCv').getContext('2d'),W=SK.W,H=SK.H;g.clearRect(0,0,W,H);
   g.setLineDash([6,6]);g.strokeStyle=SK.danger>0?'#e24b4a':'rgba(168,50,58,.45)';g.lineWidth=1.5;g.beginPath();g.moveTo(0,SK.top);g.lineTo(W,SK.top);g.stroke();g.setLineDash([]);
-  if(!SK.over){const L=SK.lv[SK.cur];if(L){const x=Math.max(L.r,Math.min(W-L.r,SK.x));g.strokeStyle='rgba(168,50,58,.18)';g.lineWidth=2;g.beginPath();g.moveTo(x,SK.top);g.lineTo(x,H);g.stroke();g.globalAlpha=SK.cool>0?.45:1;gmFace(g,L.m,x,SK.top-L.r-4,L.r);g.globalAlpha=1}}
-  for(const b of SK.B){const s=1+(b.pop||0)*.25;gmFace(g,skM(b.l,b.big),b.x,b.y,b.r*s)}}
+  if(!SK.over){const L=SK.lv[SK.cur];if(L){const x=Math.max(L.r,Math.min(W-L.r,SK.x));g.strokeStyle='rgba(168,50,58,.18)';g.lineWidth=2;g.beginPath();g.moveTo(x,SK.top);g.lineTo(x,H);g.stroke();g.globalAlpha=SK.cool>0?.45:1;gmFace(g,skM(SK.cur),x,SK.top-L.r-4,L.r);g.globalAlpha=1}}
+  for(const b of SK.B){const s=1+(b.pop||0)*.25;gmFace(g,skM(b.l),b.x,b.y,b.r*s)}}
 const skPos=e=>{const r=$('skCv').getBoundingClientRect();SK.x=(e.clientX-r.left)*SK.W/r.width};
 $('skCv').addEventListener('pointermove',skPos);$('skCv').addEventListener('pointerdown',e=>{skPos(e)});$('skCv').addEventListener('pointerup',e=>{skPos(e);skDrop()});
 $('skOver').addEventListener('click',e=>{if(e.target.id==='skAgain')skNew()});
@@ -1532,7 +1532,7 @@ addEventListener('hashchange',()=>{if(location.hash!=='#puz'){skStop()}else if(G
 let skPkMain=null;
 function skAdmRender(){const B=$('skPkBody');$('skPkBack').hidden=!skPkMain;
   if(!skPkMain){const v=$('skChar').value;let L=faceMains();if(v&&v!=='*')L=L.filter(m=>m.char===v);L=L.sort((a,b)=>String(a.char).localeCompare(String(b.char))||(a.at||0)-(b.at||0));
-    $('skPkHint').textContent='공끼리 합쳐져서 그 캐릭터 공이 커지면 여기서 고른 이미지로 나와요';
+    $('skPkHint').textContent='설정한 캐릭터는 같은 얼굴끼리 합치면 이 이미지로 한 번 더 커지고, 그다음에 다음 캐릭터로 넘어가요';
     B.innerHTML=`<div class="skpl">${L.map(m=>{const o=m.sk&&m.sk.a?{pc:m.pc,face:m.sk.a,fw:m.sk.w,fh:m.sk.h,fz:m.sk.z,fx:m.sk.x,fy:m.sk.y}:m;const nb=S.imgs.filter(b=>b.kind==='b'&&b.main===m.id).length;
       return`<div style="--pc:${esc(m.pc||'#a8323a')}">${favHtml(o)}<span><b>${esc(String(m.label||'').trim())}</b><small>${m.sk&&m.sk.a?'설정됨':'기본 얼굴'}</small><br><button data-pk="${esc(m.id)}">${nb?'B컷에서 고르기':'이미지에서 고르기'}</button>${m.sk&&m.sk.a?`<button data-adj="${esc(m.id)}">위치</button><button data-rm="${esc(m.id)}">지우기</button>`:''}</span></div>`}).join('')}</div>`;return}
   const m=S.imgs.find(x=>x.id===skPkMain);let L=S.imgs.filter(b=>b.kind==='b'&&b.main===m.id);if(!L.length)L=S.imgs.filter(b=>b.char===m.char&&b.asset&&(b.kind==='b'||b.kind==='main'));
