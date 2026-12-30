@@ -1544,7 +1544,7 @@ function skAdmRender(){const B=$('skPkBody');$('skPkBack').hidden=!skPkMain;
     $('skPkHint').textContent='① 기본 이미지는 처음 떨어뜨리는 공, ② 큰 공 이미지는 같은 공끼리 합쳤을 때 나와요. ②를 비워 두면 그 캐릭터는 한 단계예요';
     const slot=(m,f,n,t)=>{const o=skObj(m,f)||(f==='sk0'?m:null);return`<div class="sks"><small>${n} ${t}</small>${o?favHtml(o):'<span class="fav skempty">없음</span>'}<span><button data-pk="${esc(m.id)}" data-f="${f}">고르기</button>${m[f]&&m[f].a?`<button data-adj="${esc(m.id)}" data-f="${f}">위치</button><button data-rm="${esc(m.id)}" data-f="${f}">지우기</button>`:''}</span></div>`};
     B.innerHTML=`<div class="skpl">${L.map(m=>`<div style="--pc:${esc(m.pc||'#a8323a')}"><b>${esc(String(m.label||'').trim())}</b><div class="sk2">${slot(m,'sk0','①','기본')}${slot(m,'sk','②','큰 공')}</div></div>`).join('')}</div>`;return}
-  const m=S.imgs.find(x=>x.id===skPkMain);let L=S.imgs.filter(b=>b.kind==='b'&&b.main===m.id);if(!L.length)L=S.imgs.filter(b=>b.char===m.char&&b.asset&&(b.kind==='b'||b.kind==='main'));
+  const m=S.imgs.find(x=>x.id===skPkMain);let L=S.imgs.filter(b=>b.kind==='b'&&b.main===m.id);if(!L.length)L=S.imgs.filter(b=>b.char===m.char&&b.asset&&(b.kind==='b'||b.kind==='main'));L=[m,...L.filter(b=>b!==m)].filter(b=>b.asset);
   $('skPkHint').textContent=String(m.label||'').trim()+' '+(skSlot==='sk0'?'① 기본 이미지':'② 큰 공 이미지')+' — 쓸 이미지를 고르세요';
   B.innerHTML=`<div class="skpg">${L.map(b=>`<button data-img="${esc(b.id)}"><img src="${esc(burl(b.asset))}" alt="" loading="lazy"></button>`).join('')}</div>`}
 $('skAdm').onclick=()=>{skPkMain=null;skAdmRender();$('skPk').hidden=false};
