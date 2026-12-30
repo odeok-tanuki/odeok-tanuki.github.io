@@ -66,7 +66,7 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 #nmFam{min-height:64px;width:100%}
 .nbox{max-height:90vh;overflow:auto}
 
-.pzset,.pzgame{max-width:720px}
+.pzset{max-width:720px}.pzgame{max-width:1000px}
 .pzrow{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
 .pzrow label,.pzl{font-weight:700;color:var(--ink);min-width:64px}
 #pzChar{flex:1;min-width:200px;max-width:360px}
@@ -95,6 +95,19 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .pzdone b{color:#a8323a;font-size:19px}
 .pzhint{font-size:13px;color:var(--sub);text-align:center;margin-top:12px}
 @media(max-width:860px){.bnav a{font-size:12px}.pzpick{grid-template-columns:repeat(3,1fr);gap:8px}.pzbar button{padding:6px 10px;font-size:12.5px}#pzStat{order:-1;flex-basis:100%}}
+
+.jzarea{position:relative;margin:0 auto;touch-action:pan-y}
+.jzboard{position:absolute;background:#fff;box-shadow:0 0 0 6px #fff,0 10px 24px rgb(60 30 20/.2);background-size:100% 100%;border-radius:2px}
+.jzboard::before{content:"";position:absolute;inset:0;background:inherit;background-image:var(--im);background-size:100% 100%;opacity:.16;transition:opacity .25s}
+.jzarea.peek .jzboard::before{opacity:.95}
+.jzarea.peek .jp:not(.lk){opacity:.25}
+.jp{position:absolute;touch-action:none;cursor:grab;filter:drop-shadow(0 3px 4px rgb(40 20 10/.35));transition:filter .15s,opacity .2s}
+.jp.dr{cursor:grabbing;filter:drop-shadow(0 10px 14px rgb(40 20 10/.4))}
+.jp.lk{cursor:default;filter:none;pointer-events:none}
+.jp.lk.pop{animation:pzok .4s}
+#jzDone{top:50%;bottom:auto;translate:-50% -50%}
+.jzarea.won .jzboard::before{opacity:1;transition:opacity .6s .2s}.jzarea.won .jp{opacity:0;transition:opacity .6s .2s}
+#jzDone{left:50%}
 </style>
 </head>
 <body data-v="profile">
@@ -478,14 +491,16 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
   <div class="sh"><h2><span>❖</span>B컷 퍼즐</h2><span class="it">Puzzle</span></div>
   <div class="pzset" id="pzSet">
     <div class="pzrow"><label for="pzChar">캐챗</label><select id="pzChar"></select></div>
+    <div class="pzrow"><span class="pzl">방식</span><div class="pzn" id="pzMode" role="radiogroup" aria-label="퍼즐 방식"><button type="button" role="radio" aria-checked="true" data-md="j">🧩 일반 퍼즐</button><button type="button" role="radio" aria-checked="false" data-md="s">🔀 자리 바꾸기</button></div></div>
     <div class="pzrow"><span class="pzl">퍼즐 개수</span><div class="pzn" id="pzN" role="radiogroup" aria-label="퍼즐 개수"></div></div>
     <p class="pzl" style="margin:16px 0 8px">그림 고르기</p>
     <div class="pzpick" id="pzPick"></div>
   </div>
   <div class="pzgame" id="pzGame" hidden>
     <div class="pzbar"><button id="pzBack">← 다른 그림</button><span id="pzStat">이동 0 · 0:00</span><button id="pzPeek">원본 보기</button><button id="pzMix">다시 섞기</button></div>
-    <div class="pzwrap"><div class="pzboard" id="pzBoard"></div><div class="pzdone" id="pzDone" hidden></div></div>
-    <p class="pzhint">조각을 끌어서 놓거나, 두 조각을 차례로 눌러서 자리를 바꿔요</p>
+    <div class="pzwrap" id="pzWrap"><div class="pzboard" id="pzBoard"></div><div class="pzdone" id="pzDone" hidden></div></div>
+    <div class="jzarea" id="jzArea" hidden><div class="jzboard" id="jzBoard"></div><div class="pzdone" id="jzDone" hidden></div></div>
+    <p class="pzhint" id="pzHint">조각을 끌어서 놓거나, 두 조각을 차례로 눌러서 자리를 바꿔요</p>
   </div>
 </section>
 <section id="v-admin" hidden>
@@ -1258,7 +1273,7 @@ function crumbs(sub){const v=S.view;let html=`<a href="#profile">Home</a> / `;ht
 addEventListener('hashchange',()=>{$('sv').hidden=true;route();$('page').scrollTop=0;if(innerWidth<=860)scrollTo(0,0)});
 
 /* ---------- B컷 퍼즐 ---------- */
-const PZ={n:3,img:null,cols:3,rows:3,ord:[],moves:0,t0:0,tm:null,sel:-1,won:false};
+const PZ={md:'j',n:3,img:null,cols:3,rows:3,ord:[],moves:0,t0:0,tm:null,sel:-1,won:false};
 const PZN=[3,4,5,6,8];
 function pzRecs(){try{return JSON.parse(localStorage.getItem('pz-rec')||'{}')}catch{return{}}}
 function pzFmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
@@ -1270,8 +1285,9 @@ function renderPuz(){const sel=$('pzChar');if(!sel)return;
   pzPick()}
 function pzPick(){const id=$('pzChar').value;const rec=pzRecs();
   const L=S.imgs.filter(m=>m.char===id&&m.kind==='b').sort((a,b)=>(a.at||0)-(b.at||0));
-  $('pzPick').innerHTML=L.map(m=>{const r=rec[m.id+'_'+PZ.n];return`<button data-pz="${esc(m.id)}" aria-label="이 그림으로 퍼즐"><img src="${esc(burl(m.asset))}" alt="" loading="lazy">${r?`<span class="rec">🏆 ${r.m}회 · ${pzFmt(r.t)}</span>`:''}</button>`}).join('')||'<p class="mut">B컷이 없어요</p>'}
+  $('pzPick').innerHTML=L.map(m=>{const r=rec[m.id+'_'+PZ.n+(PZ.md==='j'?'j':'')];return`<button data-pz="${esc(m.id)}" aria-label="이 그림으로 퍼즐"><img src="${esc(burl(m.asset))}" alt="" loading="lazy">${r?`<span class="rec">🏆 ${PZ.md==='j'?'':r.m+'회 · '}${pzFmt(r.t)}</span>`:''}</button>`}).join('')||'<p class="mut">B컷이 없어요</p>'}
 $('pzChar').addEventListener('change',pzPick);
+$('pzMode').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;PZ.md=b.dataset.md;$('pzMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));pzPick()});
 $('pzN').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;PZ.n=+b.dataset.n;$('pzN').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));pzPick()});
 $('pzPick').addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(!b)return;const m=S.imgs.find(x=>x.id===b.dataset.pz);if(m)pzStart(m)});
 function pzSize(){const m=PZ.img,ar=(m.w&&m.h)?m.w/m.h:.75;const maxW=Math.min(($('v-puz').clientWidth||360)-16,640),maxH=Math.max(260,innerHeight*(innerWidth<=860?.58:.68));
@@ -1279,13 +1295,13 @@ function pzSize(){const m=PZ.img,ar=(m.w&&m.h)?m.w/m.h:.75;const maxW=Math.min((
 function pzStart(m){PZ.img=m;PZ.cols=PZ.rows=PZ.n;const N=PZ.n*PZ.n;
   let o;do{o=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}}while(o.every((v,i)=>v===i));
   PZ.ord=o;PZ.moves=0;PZ.sel=-1;PZ.won=false;PZ.t0=0;clearInterval(PZ.tm);PZ.tm=null;
-  $('pzSet').hidden=true;$('pzGame').hidden=false;$('pzDone').hidden=true;pzDraw();pzStat();$('pzGame').scrollIntoView({block:'start'})}
+  $('pzSet').hidden=true;$('pzGame').hidden=false;$('pzDone').hidden=true;const J=PZ.md==='j';$('pzWrap').hidden=J;$('jzArea').hidden=!J;$('jzDone').hidden=true;$('pzHint').textContent=J?'조각을 끌어서 판 위 제자리에 놓으면 딱 붙어요':'조각을 끌어서 놓거나, 두 조각을 차례로 눌러서 자리를 바꿔요';if(J)jzStart();else pzDraw();pzStat();$('pzGame').scrollIntoView({block:'start'})}
 function pzDraw(){const b=$('pzBoard'),{w,h}=pzSize(),c=PZ.cols,r=PZ.rows,u=burl(PZ.img.asset);
   b.className='pzboard'+(PZ.won?' won':'');b.style.gridTemplateColumns=`repeat(${c},1fr)`;b.style.width=w+'px';b.style.height=h+'px';
   b.innerHTML=PZ.ord.map((p,i)=>{const px=p%c,py=Math.floor(p/c),hx=i%c,hy=Math.floor(i/c);
     const pos=(x,y)=>`${c>1?x*100/(c-1):0}% ${r>1?y*100/(r-1):0}%`;
     return`<div class="pt" data-i="${i}" style="background-image:url('${u}');background-size:${c*100}% ${r*100}%;background-position:${pos(px,py)};--hp:${pos(hx,hy)}"></div>`}).join('')}
-function pzStat(){$('pzStat').textContent=`이동 ${PZ.moves} · ${pzFmt(PZ.t0?Date.now()-PZ.t0:0)}`}
+function pzStat(){const tm=pzFmt(PZ.t0?Date.now()-PZ.t0:0);$('pzStat').textContent=PZ.md==='j'&&JZ.P.length?`맞춘 조각 ${JZ.P.filter(p=>p.lk).length} / ${JZ.P.length} · ${tm}`:`이동 ${PZ.moves} · ${tm}`}
 let pzAc=null;function pzSnd(f1,f2,d=.1,v=.25){try{pzAc=pzAc||new (window.AudioContext||window.webkitAudioContext)();if(pzAc.state==='suspended')pzAc.resume();const t=pzAc.currentTime,g=pzAc.createGain(),o=pzAc.createOscillator();o.type='sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d*.7);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(pzAc.destination);o.start(t);o.stop(t+d+.02)}catch{}}
 function pzSwap(a,b){if(a===b||PZ.won)return;if(!PZ.t0){PZ.t0=Date.now();PZ.tm=setInterval(pzStat,1000)}
   [PZ.ord[a],PZ.ord[b]]=[PZ.ord[b],PZ.ord[a]];PZ.moves++;PZ.sel=-1;
@@ -1293,10 +1309,60 @@ function pzSwap(a,b){if(a===b||PZ.won)return;if(!PZ.t0){PZ.t0=Date.now();PZ.tm=s
   pzDraw();pzStat();const B=$('pzBoard');for(const i of[a,b])if(PZ.ord[i]===i)B.children[i].classList.add('ok');
   pzSnd(620,240,.1,.22);if(PZ.ord[a]===a||PZ.ord[b]===b)setTimeout(()=>pzSnd(990,1320,.12,.14),70);
   if(done)pzWin()}
-function pzWin(){const t=Date.now()-PZ.t0,k=PZ.img.id+'_'+PZ.n,rec=pzRecs(),old=rec[k];const best=!old||t<old.t;
+function pzWin(){const t=Date.now()-PZ.t0,k=PZ.img.id+'_'+PZ.n+(PZ.md==='j'?'j':''),rec=pzRecs(),old=rec[k];const best=!old||t<old.t;
   if(best){rec[k]={t,m:PZ.moves};try{localStorage.setItem('pz-rec',JSON.stringify(rec))}catch{}}
-  const d=$('pzDone');d.innerHTML=`<b>🎉 완성!</b><br>이동 ${PZ.moves}회 · ${pzFmt(t)}${best&&old?'<br>🏆 최고 기록!':''}`;setTimeout(()=>{d.hidden=false},450);
+  const d=$(PZ.md==='j'?'jzDone':'pzDone');d.innerHTML=`<b>🎉 완성!</b><br>${PZ.md==='j'?'':`이동 ${PZ.moves}회 · `}${pzFmt(t)}${best&&old?'<br>🏆 최고 기록!':''}`;setTimeout(()=>{d.hidden=false},450);
   [523,659,784,1047].forEach((f,i)=>setTimeout(()=>pzSnd(f,f*1.01,.35,.18),i*110))}
+
+/* 일반(직소) 퍼즐 */
+const JZ={P:[],img:null,H:[],V:[],W:0,Hh:0,bx:0,by:0,aw:0,ah:0,z:10};
+function jzStart(){const n=PZ.n,img=new Image();JZ.img=img;JZ.P=[];
+  JZ.H=[...Array(n)].map(()=>[...Array(n)].map(()=>Math.random()<.5?1:-1));JZ.V=[...Array(n)].map(()=>[...Array(n)].map(()=>Math.random()<.5?1:-1));
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)JZ.P.push({r,c,fx:Math.random(),fy:Math.random(),lk:false,z:0});
+  $('jzArea').classList.remove('won','peek');img.onload=()=>{jzLayout();pzStat()};img.src=burl(PZ.img.asset)}
+function jzLayout(){const A=$('jzArea'),n=PZ.n,m=PZ.img,ar=(m.w&&m.h)?m.w/m.h:.75,mob=innerWidth<=860;
+  const aw=Math.min(($('v-puz').clientWidth||360)-(mob?4:16),mob?600:1000);
+  const maxH=mob?Math.max(200,(innerHeight-230)/2.15):Math.min(innerHeight*.66,600);
+  let W,H;if(mob){W=aw-24;H=W/ar;if(H>maxH){H=maxH;W=H*ar}}else{W=Math.min(aw*.56,maxH*ar);H=W/ar}
+  W=Math.floor(W);H=Math.floor(H);const cw=W/n,ch=H/n,pad=Math.ceil(Math.min(cw,ch)*.26);
+  let ah,bx,by,tray;if(mob){bx=Math.round((aw-W)/2);by=12;tray={x:0,y:by+H+22,w:aw,h:Math.max(H*1.1,ch*2.5)};ah=tray.y+tray.h+8}
+  else{bx=12;by=12;tray={x:bx+W+30,y:0,w:aw-(bx+W+30),h:Math.max(H+24,ch*3.2)};ah=tray.h}
+  Object.assign(JZ,{W,Hh:H,cw,ch,pad,bx,by,aw,ah,tray});A.style.width=aw+'px';A.style.height=ah+'px';
+  const B=$('jzBoard');B.style.cssText=`left:${bx}px;top:${by}px;width:${W}px;height:${H}px;--im:url('${burl(m.asset)}')`;
+  const D=$('jzDone');D.style.left=(bx+W/2)+'px';D.style.top=(by+H/2)+'px';A.querySelectorAll('.jp').forEach(e=>e.remove());const dpr=Math.min(devicePixelRatio||1,2);
+  for(const p of JZ.P){const cv=document.createElement('canvas');const w=cw+2*pad,h=ch+2*pad;cv.width=Math.ceil(w*dpr);cv.height=Math.ceil(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';cv.className='jp'+(p.lk?' lk':'');cv.dataset.rc=p.r+','+p.c;
+    const g=cv.getContext('2d');g.scale(dpr,dpr);jzPath(g,p);g.save();g.clip();g.drawImage(JZ.img,pad-p.c*cw,pad-p.r*ch,W,H);g.restore();
+    jzPath(g,p);g.lineWidth=1.2;g.strokeStyle='rgba(255,255,255,.55)';g.stroke();
+    p.el=cv;cv._p=p;jzPos(p);A.appendChild(cv)}
+  if(PZ.won)A.classList.add('won')}
+function jzPos(p){const e=p.el;let x,y;if(p.lk){x=JZ.bx+p.c*JZ.cw-JZ.pad;y=JZ.by+p.r*JZ.ch-JZ.pad}else if(p.free){x=p.free.x*JZ.aw;y=p.free.y*JZ.ah}else{const t=JZ.tray,w=JZ.cw+2*JZ.pad,h=JZ.ch+2*JZ.pad;x=t.x+p.fx*Math.max(0,t.w-w);y=t.y+p.fy*Math.max(0,t.h-h)}
+  e.style.left=x+'px';e.style.top=y+'px';e.style.zIndex=p.lk?1:(p.z||2)}
+function jzPath(g,p){const{cw,ch,pad}=JZ,n=PZ.n,m=Math.min(cw,ch);
+  const sT=p.r?-JZ.H[p.r-1][p.c]:0,sB=p.r<n-1?JZ.H[p.r][p.c]:0,sL=p.c?-JZ.V[p.r][p.c-1]:0,sR=p.c<n-1?JZ.V[p.r][p.c]:0;
+  const E=(ax,ay,bx,by,s)=>{const dx=bx-ax,dy=by-ay,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,nx=uy,ny=-ux,P=(u,v)=>[ax+ux*u*L+nx*v*m*s,ay+uy*u*L+ny*v*m*s];
+    if(!s){g.lineTo(bx,by);return}const q=(...a)=>a.flatMap(x=>P(...x));
+    g.lineTo(...P(.36,0));g.bezierCurveTo(...q([.42,.0],[.30,.24],[.5,.24]));g.bezierCurveTo(...q([.70,.24],[.58,0],[.64,0]));g.lineTo(bx,by)};
+  const x0=pad,y0=pad,x1=pad+cw,y1=pad+ch;g.beginPath();g.moveTo(x0,y0);E(x0,y0,x1,y0,sT);E(x1,y0,x1,y1,sR);E(x1,y1,x0,y1,sB);E(x0,y1,x0,y0,sL);g.closePath()}
+let jzD=null;
+$('jzArea').addEventListener('pointerdown',e=>{const el=e.target.closest('.jp');if(!el||PZ.won)return;const p=el._p;if(p.lk)return;
+  /* 투명한 가장자리를 누르면 아래 조각으로 넘김 */
+  const r=el.getBoundingClientRect(),dpr=el.width/r.width,px=el.getContext('2d').getImageData(Math.floor((e.clientX-r.left)*dpr),Math.floor((e.clientY-r.top)*dpr),1,1).data[3];
+  let tgt=p;if(px<10){el.style.pointerEvents='none';const u=document.elementFromPoint(e.clientX,e.clientY)?.closest('.jp');el.style.pointerEvents='';if(!u||u._p.lk)return;tgt=u._p}
+  e.preventDefault();if(!PZ.t0){PZ.t0=Date.now();PZ.tm=setInterval(pzStat,1000)}
+  const er=tgt.el.getBoundingClientRect();tgt.z=++JZ.z;tgt.el.style.zIndex=tgt.z;tgt.el.classList.add('dr');
+  jzD={p:tgt,dx:e.clientX-er.left,dy:e.clientY-er.top,id:e.pointerId};$('jzArea').setPointerCapture?.(e.pointerId)});
+$('jzArea').addEventListener('pointermove',e=>{if(!jzD)return;const A=$('jzArea').getBoundingClientRect(),p=jzD.p;
+  const x=Math.max(-JZ.pad,Math.min(JZ.aw-JZ.cw-JZ.pad,e.clientX-A.left-jzD.dx)),y=Math.max(-JZ.pad,Math.min(JZ.ah-JZ.ch-JZ.pad,e.clientY-A.top-jzD.dy));
+  p.el.style.left=x+'px';p.el.style.top=y+'px';p.x=x;p.y=y});
+function jzUp(){if(!jzD)return;const p=jzD.p;jzD=null;p.el.classList.remove('dr');if(p.x==null)return;
+  const tx=JZ.bx+p.c*JZ.cw-JZ.pad,ty=JZ.by+p.r*JZ.ch-JZ.pad,th=Math.max(12,Math.min(JZ.cw,JZ.ch)*.32);
+  if(Math.hypot(p.x-tx,p.y-ty)<th){p.lk=true;p.el.classList.add('lk','pop');jzPos(p);pzSnd(990,1320,.12,.16);
+    if(JZ.P.every(q=>q.lk)){PZ.won=true;clearInterval(PZ.tm);$('jzArea').classList.add('won');pzStat();pzWin()}else pzStat()}
+  else{const t=JZ.tray,w=JZ.cw+2*JZ.pad,h=JZ.ch+2*JZ.pad;p.fx=t.w>w?Math.min(1,Math.max(0,(p.x-t.x)/(t.w-w))):0;p.fy=t.h>h?Math.min(1,Math.max(0,(p.y-t.y)/(t.h-h))):0;
+    /* 판 위에 둔 조각은 그 자리에 그대로 */
+    p.free={x:p.x/JZ.aw,y:p.y/JZ.ah};pzSnd(520,300,.07,.12)}
+  p.x=p.y=null}
+$('jzArea').addEventListener('pointerup',jzUp);$('jzArea').addEventListener('pointercancel',jzUp);
 /* 끌어서 놓기 + 눌러서 바꾸기 */
 let pzD=null;
 $('pzBoard').addEventListener('pointerdown',e=>{const t=e.target.closest('.pt');if(!t||PZ.won)return;e.preventDefault();
@@ -1310,10 +1376,10 @@ function pzUp(e){if(!pzD)return;const d=pzD;pzD=null;d.g?.remove();d.el.classLis
 $('pzBoard').addEventListener('pointerup',pzUp);$('pzBoard').addEventListener('pointercancel',e=>{if(pzD){pzD.g?.remove();pzD.el.classList.remove('drag');pzD=null}});
 $('pzBack').onclick=()=>{clearInterval(PZ.tm);$('pzGame').hidden=true;$('pzSet').hidden=false;pzPick()};
 $('pzMix').onclick=()=>PZ.img&&pzStart(PZ.img);
-const pzPeek=on=>$('pzBoard').classList.toggle('peek',on);
+const pzPeek=on=>{$('pzBoard').classList.toggle('peek',on);$('jzArea').classList.toggle('peek',on)};
 $('pzPeek').addEventListener('pointerdown',()=>pzPeek(true));for(const ev of['pointerup','pointerleave','pointercancel'])$('pzPeek').addEventListener(ev,()=>pzPeek(false));
 $('pzPeek').addEventListener('click',e=>e.preventDefault());
-addEventListener('resize',()=>{if(!$('pzGame').hidden&&PZ.img)pzDraw()});
+addEventListener('resize',()=>{if($('pzGame').hidden||!PZ.img)return;if(PZ.md==='j')jzLayout();else pzDraw()});
 /* ---------- 카드 뽑기 ---------- */
 let drawing=false;
 $('draw').addEventListener('click',()=>{
