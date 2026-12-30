@@ -149,6 +149,14 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .skpg{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:8px;margin:12px 0}
 .skpg button{padding:0;border:0;border-radius:6px;overflow:hidden;cursor:pointer;box-shadow:0 2px 8px rgb(0 0 0/.15)}
 .skpg img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+
+.skpl{grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.skpl>div{flex-direction:column;align-items:stretch}
+.sk2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.sks{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.sks small{font-weight:700;color:#a8323a}
+.sks .fav{width:52px;height:52px}
+.skempty{display:grid!important;place-items:center;background:#eee5d6;color:var(--sub);font-size:11px;box-shadow:0 0 0 2px #d8cbb5!important}
 </style>
 </head>
 <body data-v="profile">
@@ -1492,7 +1500,7 @@ $('skChar').addEventListener('change',()=>skNew());
 function skNew(){skStop();const wrap=$('gSk').clientWidth||360,W=Math.min(wrap-6,440),H=Math.round(W*1.22),cv=$('skCv'),dpr=Math.min(devicePixelRatio||1,2);
   cv.width=W*dpr;cv.height=H*dpr;cv.style.width=W+'px';cv.style.height=H+'px';cv.getContext('2d').setTransform(dpr,0,0,dpr,0,0);
   const lv=skLevels(),n=lv.length,rmin=W*.05,rmax=W*.25;
-  SK.lv=lv.map((e,i)=>({m:e.m,big:e.big,r:rmin*Math.pow(rmax/rmin,n>1?i/(n-1):0)}));lv.forEach(e=>{gmImg(e.m);if(e.big)gmImg({face:e.m.sk.a})});
+  SK.lv=lv.map((e,i)=>({m:e.m,big:e.big,r:rmin*Math.pow(rmax/rmin,n>1?i/(n-1):0)}));lv.forEach(e=>{gmImg(e.m);if(e.big)gmImg({face:e.m.sk.a});if(e.m.sk0&&e.m.sk0.a)gmImg({face:e.m.sk0.a})});
   Object.assign(SK,{B:[],W,H,x:W/2,top:H*.18,score:0,over:false,cool:0,key:'sk-best-'+($('skChar').value||'*'),cur:skRand(),next:skRand(),on:true});
   $('skOver').hidden=true;skHud();skLadder();let last=performance.now();
   const loop=t=>{const dt=Math.min(32,t-last)/16.67;last=t;skStep(dt);skDraw();SK.raf=requestAnimationFrame(loop)};SK.raf=requestAnimationFrame(loop)}
@@ -1518,7 +1526,7 @@ function skStep(dt){if(SK.over)return;SK.cool-=dt;const B=SK.B,W=SK.W,H=SK.H,G=.
   const bad=B.some(b=>b.age>90&&b.y-b.r<SK.top&&Math.abs(b.vy)<1);SK.danger=bad?(SK.danger||0)+dt:0;
   if(SK.danger>70){SK.over=true;const best=+localStorage.getItem(SK.key)||0,nb=SK.score>best;if(nb)try{localStorage.setItem(SK.key,SK.score)}catch{}
     $('skOver').innerHTML=`<b>게임 끝!</b><br>점수 ${SK.score.toLocaleString()}${nb&&SK.score?'<br>🏆 최고 기록!':''}<br><button id="skAgain">다시 하기</button>`;$('skOver').hidden=false;skHud();[523,440,349].forEach((f,i)=>setTimeout(()=>pzSnd(f,f*.98,.25,.15),i*140))}}
-const skM=(i)=>{const L=SK.lv[i],m=S.imgs.find(x=>x.id===L.m.id)||L.m;return(L.big&&m.sk&&m.sk.a)?{pc:m.pc,face:m.sk.a,fw:m.sk.w,fh:m.sk.h,fz:m.sk.z,fx:m.sk.x,fy:m.sk.y}:m};
+const skM=(i)=>{const L=SK.lv[i],m=S.imgs.find(x=>x.id===L.m.id)||L.m;return(L.big&&skObj(m,'sk'))||skObj(m,'sk0')||m};
 function skDraw(){const g=$('skCv').getContext('2d'),W=SK.W,H=SK.H;g.clearRect(0,0,W,H);
   g.setLineDash([6,6]);g.strokeStyle=SK.danger>0?'#e24b4a':'rgba(168,50,58,.45)';g.lineWidth=1.5;g.beginPath();g.moveTo(0,SK.top);g.lineTo(W,SK.top);g.stroke();g.setLineDash([]);
   if(!SK.over){const L=SK.lv[SK.cur];if(L){const x=Math.max(L.r,Math.min(W-L.r,SK.x));g.strokeStyle='rgba(168,50,58,.18)';g.lineWidth=2;g.beginPath();g.moveTo(x,SK.top);g.lineTo(x,H);g.stroke();g.globalAlpha=SK.cool>0?.45:1;gmFace(g,skM(SK.cur),x,SK.top-L.r-4,L.r);g.globalAlpha=1}}
@@ -1528,25 +1536,26 @@ $('skCv').addEventListener('pointermove',skPos);$('skCv').addEventListener('poin
 $('skOver').addEventListener('click',e=>{if(e.target.id==='skAgain')skNew()});
 addEventListener('hashchange',()=>{if(location.hash!=='#puz'){skStop()}else if(GM.g==='sk'&&!SK.on)skNew()});
 
-/* 수박게임: 제일 큰 공 이미지 (관리자) */
-let skPkMain=null;
+/* 수박게임: 1 기본 이미지, 2 큰 공 이미지 (관리자) */
+let skPkMain=null,skSlot='sk';
+const skObj=(m,f)=>m[f]&&m[f].a?{pc:m.pc,face:m[f].a,fw:m[f].w,fh:m[f].h,fz:m[f].z,fx:m[f].x,fy:m[f].y}:null;
 function skAdmRender(){const B=$('skPkBody');$('skPkBack').hidden=!skPkMain;
   if(!skPkMain){const v=$('skChar').value;let L=faceMains();if(v&&v!=='*')L=L.filter(m=>m.char===v);L=L.sort((a,b)=>String(a.char).localeCompare(String(b.char))||(a.at||0)-(b.at||0));
-    $('skPkHint').textContent='설정한 캐릭터는 같은 얼굴끼리 합치면 이 이미지로 한 번 더 커지고, 그다음에 다음 캐릭터로 넘어가요';
-    B.innerHTML=`<div class="skpl">${L.map(m=>{const o=m.sk&&m.sk.a?{pc:m.pc,face:m.sk.a,fw:m.sk.w,fh:m.sk.h,fz:m.sk.z,fx:m.sk.x,fy:m.sk.y}:m;const nb=S.imgs.filter(b=>b.kind==='b'&&b.main===m.id).length;
-      return`<div style="--pc:${esc(m.pc||'#a8323a')}">${favHtml(o)}<span><b>${esc(String(m.label||'').trim())}</b><small>${m.sk&&m.sk.a?'설정됨':'기본 얼굴'}</small><br><button data-pk="${esc(m.id)}">${nb?'B컷에서 고르기':'이미지에서 고르기'}</button>${m.sk&&m.sk.a?`<button data-adj="${esc(m.id)}">위치</button><button data-rm="${esc(m.id)}">지우기</button>`:''}</span></div>`}).join('')}</div>`;return}
+    $('skPkHint').textContent='① 기본 이미지는 처음 떨어뜨리는 공, ② 큰 공 이미지는 같은 공끼리 합쳤을 때 나와요. ②를 비워 두면 그 캐릭터는 한 단계예요';
+    const slot=(m,f,n,t)=>{const o=skObj(m,f)||(f==='sk0'?m:null);return`<div class="sks"><small>${n} ${t}</small>${o?favHtml(o):'<span class="fav skempty">없음</span>'}<span><button data-pk="${esc(m.id)}" data-f="${f}">고르기</button>${m[f]&&m[f].a?`<button data-adj="${esc(m.id)}" data-f="${f}">위치</button><button data-rm="${esc(m.id)}" data-f="${f}">지우기</button>`:''}</span></div>`};
+    B.innerHTML=`<div class="skpl">${L.map(m=>`<div style="--pc:${esc(m.pc||'#a8323a')}"><b>${esc(String(m.label||'').trim())}</b><div class="sk2">${slot(m,'sk0','①','기본')}${slot(m,'sk','②','큰 공')}</div></div>`).join('')}</div>`;return}
   const m=S.imgs.find(x=>x.id===skPkMain);let L=S.imgs.filter(b=>b.kind==='b'&&b.main===m.id);if(!L.length)L=S.imgs.filter(b=>b.char===m.char&&b.asset&&(b.kind==='b'||b.kind==='main'));
-  $('skPkHint').textContent=String(m.label||'').trim()+' — 쓸 이미지를 고르세요';
+  $('skPkHint').textContent=String(m.label||'').trim()+' '+(skSlot==='sk0'?'① 기본 이미지':'② 큰 공 이미지')+' — 쓸 이미지를 고르세요';
   B.innerHTML=`<div class="skpg">${L.map(b=>`<button data-img="${esc(b.id)}"><img src="${esc(burl(b.asset))}" alt="" loading="lazy"></button>`).join('')}</div>`}
 $('skAdm').onclick=()=>{skPkMain=null;skAdmRender();$('skPk').hidden=false};
 $('skPkNo').onclick=()=>{$('skPk').hidden=true};$('skPkBack').onclick=()=>{skPkMain=null;skAdmRender()};
 $('skPk').addEventListener('click',async e=>{if(e.target.id==='skPk'){$('skPk').hidden=true;return}
   const pk=e.target.closest('[data-pk]'),adj=e.target.closest('[data-adj]'),rm=e.target.closest('[data-rm]'),im=e.target.closest('[data-img]');
-  if(pk){skPkMain=pk.dataset.pk;skAdmRender();return}
-  if(rm){try{await db.doc('imgs/'+rm.dataset.rm).update({sk:null});toast('기본 얼굴로 돌렸어요');setTimeout(skAdmRender,300)}catch{toast('저장하지 못했어요')}return}
-  if(adj){const m=S.imgs.find(x=>x.id===adj.dataset.adj);skFmod(m,m.sk);return}
+  if(pk){skPkMain=pk.dataset.pk;skSlot=pk.dataset.f;skAdmRender();return}
+  if(rm){try{await db.doc('imgs/'+rm.dataset.rm).update({[rm.dataset.f]:null});toast(rm.dataset.f==='sk0'?'기본 얼굴로 돌렸어요':'큰 공 이미지를 지웠어요');setTimeout(skAdmRender,300)}catch{toast('저장하지 못했어요')}return}
+  if(adj){const m=S.imgs.find(x=>x.id===adj.dataset.adj);skSlot=adj.dataset.f;skFmod(m,m[skSlot]);return}
   if(im){const b=S.imgs.find(x=>x.id===im.dataset.img),m=S.imgs.find(x=>x.id===skPkMain);skFmod(m,{a:b.asset,w:b.w||1,h:b.h||1,z:1.6,x:50,y:22});skPkMain=null;skAdmRender()}});
-function skFmod(m,sk){fMode='sk';fSk={...sk};fId=m.id;$('fImg').src=burl(sk.a);$('fmH').textContent=String(m.label||'').trim()+' 큰 공 위치';fSet(sk.z??1.6,sk.x??50,sk.y??22);$('fmod').hidden=false}
+function skFmod(m,sk){fMode='sk';fSk={...sk};fId=m.id;$('fImg').src=burl(sk.a);$('fmH').textContent=String(m.label||'').trim()+(skSlot==='sk0'?' 기본 이미지 위치':' 큰 공 위치');fSet(sk.z??1.6,sk.x??50,sk.y??22);$('fmod').hidden=false}
 /* ---------- 카드 뽑기 ---------- */
 let drawing=false;
 $('draw').addEventListener('click',()=>{
@@ -1889,7 +1898,7 @@ for(const k of['fZ','fX','fY'])$(k).addEventListener('input',fDraw);
 $('fRst').onclick=()=>{fSet(1,50,40)};
 $('fNo').onclick=()=>{$('fmod').hidden=true;fId=null};
 $('fmod').addEventListener('click',e=>{if(e.target.id==='fmod'){$('fmod').hidden=true;fId=null}});
-$('fOk').onclick=async()=>{const id=fId,v=fCur();$('fmod').hidden=true;fId=null;if(fMode==='sk'){fMode='face';const sk={...fSk,z:+v.fz.toFixed(2),x:Math.round(v.fx),y:Math.round(v.fy)};try{await db.doc('imgs/'+id).update({sk});toast('큰 공 이미지를 저장했어요');setTimeout(skAdmRender,300)}catch{toast('저장하지 못했어요')}return}try{await db.doc('imgs/'+id).update({fz:+v.fz.toFixed(2),fx:Math.round(v.fx),fy:Math.round(v.fy)});toast('얼굴 위치를 저장했어요')}catch{toast('저장하지 못했어요')}};
+$('fOk').onclick=async()=>{const id=fId,v=fCur();$('fmod').hidden=true;fId=null;if(fMode==='sk'){fMode='face';const sk={...fSk,z:+v.fz.toFixed(2),x:Math.round(v.fx),y:Math.round(v.fy)};try{await db.doc('imgs/'+id).update({[skSlot]:sk});toast('이미지를 저장했어요');setTimeout(skAdmRender,300)}catch{toast('저장하지 못했어요')}return}try{await db.doc('imgs/'+id).update({fz:+v.fz.toFixed(2),fx:Math.round(v.fx),fy:Math.round(v.fy)});toast('얼굴 위치를 저장했어요')}catch{toast('저장하지 못했어요')}};
 {let drag=null;const st=$('fStage');
  st.addEventListener('pointerdown',e=>{const r=st.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,fx:+$('fX').value,fy:+$('fY').value,w:r.width,h:r.height};st.setPointerCapture(e.pointerId)});
  st.addEventListener('pointermove',e=>{if(!drag)return;$('fX').value=Math.max(0,Math.min(100,drag.fx+(e.clientX-drag.x)/drag.w*100));$('fY').value=Math.max(0,Math.min(100,drag.fy+(e.clientY-drag.y)/drag.h*100));fDraw()});
