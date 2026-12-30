@@ -120,6 +120,10 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .jztray.many .jp,.jzarea.many .jp:not(.dr){filter:none}
 .jztin .jp{transition:left .3s,top .3s,transform .3s,filter .15s,opacity .2s}
 .jztray .jzth{position:sticky;top:0;background:#fffdf5;z-index:95}
+
+.jztray{background:#8f8279}
+.jztray .jzth{background:#fffdf5}
+.jzbg{position:absolute;left:0;right:0;border-radius:12px;background:#8f8279;box-shadow:inset 0 2px 8px rgb(0 0 0/.25)}
 </style>
 </head>
 <body data-v="profile">
@@ -1351,7 +1355,7 @@ function jzLayout(){const A=$('jzArea'),n=PZ.n,m=PZ.img,ar=(m.w&&m.h)?m.w/m.h:.7
   let tray,ah;if(desk){tray=null;ah=by+H+16}else{tray={x:0,y:by+H+22,w:aw,h:Math.max(H*.8,ch*2.5,n*n*(cw+pad)*(ch+pad)*1.15/aw)};ah=tray.y+tray.h+8}
   Object.assign(JZ,{W,Hh:H,cw,ch,pad,bx,by,aw,ah,tray});A.style.width=aw+'px';A.style.height=ah+'px';
   $('jzBoard').style.cssText=`left:${bx}px;top:${by}px;width:${W}px;height:${H}px;--im:url('${burl(m.asset)}')`;
-  const D=$('jzDone');D.style.left=(bx+W/2)+'px';D.style.top=(by+H/2)+'px';
+  const D=$('jzDone');D.style.left=(bx+W/2)+'px';D.style.top=(by+H/2)+'px';let bg=$('jzBg');if(!desk){if(!bg){bg=document.createElement('div');bg.id='jzBg';bg.className='jzbg';A.prepend(bg)}bg.hidden=false;bg.style.top=(tray.y-8)+'px';bg.style.height=(tray.h+12)+'px'}else if(bg)bg.hidden=true;
   document.querySelectorAll('.jp').forEach(e=>e.remove());
   if(desk){jzTrayBox();jzTrayShow();jzPack(true)}else{$('jzTray')&&($('jzTray').hidden=true)}
   const dpr=Math.min(devicePixelRatio||1,2);
