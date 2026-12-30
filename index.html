@@ -65,6 +65,36 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .pfin input,.pfin2 input{width:100%;min-width:0}
 #nmFam{min-height:64px;width:100%}
 .nbox{max-height:90vh;overflow:auto}
+
+.pzset,.pzgame{max-width:720px}
+.pzrow{display:flex;align-items:center;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.pzrow label,.pzl{font-weight:700;color:var(--ink);min-width:64px}
+#pzChar{flex:1;min-width:200px;max-width:360px}
+.pzn{display:flex;gap:8px;flex-wrap:wrap}
+.pzn button{border:1.5px dashed rgb(168 50 58/.45);background:#fffdf5;color:#a8323a;border-radius:999px;padding:7px 14px;font:700 14px "Gowun Dodum",sans-serif;cursor:pointer}
+.pzn button[aria-checked=true]{background:#a8323a;color:#fff;border-style:solid}
+.pzpick{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:10px}
+.pzpick button{padding:4px;background:#fff;border:0;border-radius:4px;box-shadow:0 3px 10px rgb(60 30 20/.15);cursor:pointer;transition:transform .2s}
+.pzpick button:hover{transform:translateY(-3px) rotate(-1deg)}
+.pzpick img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover}
+.pzpick .rec{display:block;font:600 11px "Gowun Dodum",sans-serif;color:#a8323a;padding:4px 2px 0}
+.pzbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pzbar button{border:1.5px dashed rgb(168 50 58/.45);background:#fffdf5;color:#a8323a;border-radius:999px;padding:6px 12px;font:700 13px "Gowun Dodum",sans-serif;cursor:pointer}
+#pzStat{flex:1;text-align:center;font:700 14px "Gowun Dodum",sans-serif;color:var(--ink)}
+.pzwrap{position:relative;margin:0 auto;width:fit-content;padding:8px;background:#fff;box-shadow:0 10px 24px rgb(60 30 20/.2);border-radius:4px}
+.pzboard{display:grid;gap:2px;touch-action:none;user-select:none;-webkit-user-select:none;background:#e9dcc6;transition:gap .5s}
+.pzboard.peek .pt{background-position:var(--hp)!important;filter:none!important}
+.pt{background-repeat:no-repeat;cursor:grab;transition:transform .15s,box-shadow .15s,filter .15s;border-radius:1px}
+.pt.sel{outline:3px solid #a8323a;outline-offset:-3px;filter:brightness(1.08)}
+.pt.drag{opacity:.35}
+.pt.ok{animation:pzok .35s}
+@keyframes pzok{50%{filter:brightness(1.25)}}
+.pzghost{position:fixed;z-index:80;pointer-events:none;background-repeat:no-repeat;box-shadow:0 10px 22px rgb(0 0 0/.35);transform:scale(1.06)}
+.pzboard.won{gap:0}.pzboard.won .pt{cursor:default;border-radius:0}
+.pzdone{position:absolute;left:50%;bottom:18px;translate:-50% 0;background:#fffdf5;border:2px solid #a8323a;border-radius:14px;padding:12px 18px;text-align:center;font:700 15px/1.5 "Gowun Dodum",sans-serif;color:#3a2a22;box-shadow:0 10px 24px rgb(60 30 20/.3);white-space:nowrap;animation:anin .45s cubic-bezier(.2,1.4,.4,1)}
+.pzdone b{color:#a8323a;font-size:19px}
+.pzhint{font-size:13px;color:var(--sub);text-align:center;margin-top:12px}
+@media(max-width:860px){.bnav a{font-size:12px}.pzpick{grid-template-columns:repeat(3,1fr);gap:8px}.pzbar button{padding:6px 10px;font-size:12.5px}#pzStat{order:-1;flex-basis:100%}}
 </style>
 </head>
 <body data-v="profile">
@@ -444,6 +474,20 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
 .crow .acts{margin:0;flex-direction:column}
 .inq{padding:16px 0;border-bottom:1px solid var(--line)}
 </style>
+<section id="v-puz" hidden>
+  <div class="sh"><h2><span>❖</span>B컷 퍼즐</h2><span class="it">Puzzle</span></div>
+  <div class="pzset" id="pzSet">
+    <div class="pzrow"><label for="pzChar">캐챗</label><select id="pzChar"></select></div>
+    <div class="pzrow"><span class="pzl">퍼즐 개수</span><div class="pzn" id="pzN" role="radiogroup" aria-label="퍼즐 개수"></div></div>
+    <p class="pzl" style="margin:16px 0 8px">그림 고르기</p>
+    <div class="pzpick" id="pzPick"></div>
+  </div>
+  <div class="pzgame" id="pzGame" hidden>
+    <div class="pzbar"><button id="pzBack">← 다른 그림</button><span id="pzStat">이동 0 · 0:00</span><button id="pzPeek">원본 보기</button><button id="pzMix">다시 섞기</button></div>
+    <div class="pzwrap"><div class="pzboard" id="pzBoard"></div><div class="pzdone" id="pzDone" hidden></div></div>
+    <p class="pzhint">조각을 끌어서 놓거나, 두 조각을 차례로 눌러서 자리를 바꿔요</p>
+  </div>
+</section>
 <section id="v-admin" hidden>
   <div class="sh"><h2><span>♣</span>관리</h2><span class="it">Atelier</span></div>
   <div class="box ghauth" id="ghAuth">
@@ -542,6 +586,7 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
   <a href="#vote" data-v="vote"><span aria-hidden="true">★</span>투표</a>
     <a href="#cal" data-v="cal"><span aria-hidden="true">✿</span>달력</a>
   <a href="#ask" data-v="ask"><span aria-hidden="true">♦</span>질문함</a>
+  <a href="#puz" data-v="puz"><span aria-hidden="true">❖</span>퍼즐</a>
     <a href="#admin" data-v="admin" hidden><span aria-hidden="true">♣</span>관리</a>
   </nav>
 </div>
@@ -552,6 +597,7 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
   <a href="#vote" data-v="vote"><span aria-hidden="true">★</span>투표</a>
   <a href="#cal" data-v="cal"><span aria-hidden="true">✿</span>달력</a>
   <a href="#ask" data-v="ask"><span aria-hidden="true">♦</span>질문함</a>
+  <a href="#puz" data-v="puz"><span aria-hidden="true">❖</span>퍼즐</a>
   <a href="#admin" data-v="admin" hidden><span aria-hidden="true">♣</span>관리</a>
 </nav>
 
@@ -1198,18 +1244,76 @@ function all(){renderHero();renderProfile();renderChars();renderQA();renderAdmin
 function route(){
   let h=location.hash.slice(1);S.cur=null;
   if(h.startsWith('c-')){S.cur=h.slice(2);h='chars';try{localStorage.setItem('seen-'+S.cur,String(Date.now()))}catch{}}
-  if(!['profile','chars','cal','news','vote','ask','admin'].includes(h))h='profile';
+  if(!['profile','chars','cal','news','vote','ask','puz','admin'].includes(h))h='profile';
   S.view=h;
-  for(const v of['profile','chars','cal','news','vote','ask','admin'])$('v-'+v).hidden=v!==h;
+  for(const v of['profile','chars','cal','news','vote','ask','puz','admin'])$('v-'+v).hidden=v!==h;
   document.body.dataset.v=h;
   document.querySelectorAll('nav a[data-v]').forEach(a=>a.dataset.v===h?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   crumbs();
   if(h==='chars'&&!S.cur){const g=$('cGrid');g.classList.add('deal');clearTimeout(route.t);route.t=setTimeout(()=>g.classList.remove('deal'),1800)}
   renderChars();
 }
-const NAMES={profile:'프로필',chars:'캐챗',news:'소식',vote:'최애 투표',cal:'생일 달력',ask:'질문함',admin:'관리'};
+const NAMES={profile:'프로필',chars:'캐챗',news:'소식',vote:'최애 투표',cal:'생일 달력',ask:'질문함',puz:'퍼즐',admin:'관리'};
 function crumbs(sub){const v=S.view;let html=`<a href="#profile">Home</a> / `;html+=S.cur?`<a href="#chars">캐챗</a> / ${esc(sub||'')}`:esc(NAMES[v]);if(S.cur&&sub===undefined)return;$('crumb').innerHTML=html;$('crumbM').innerHTML=html}
 addEventListener('hashchange',()=>{$('sv').hidden=true;route();$('page').scrollTop=0;if(innerWidth<=860)scrollTo(0,0)});
+
+/* ---------- B컷 퍼즐 ---------- */
+const PZ={n:3,img:null,cols:3,rows:3,ord:[],moves:0,t0:0,tm:null,sel:-1,won:false};
+const PZN=[3,4,5,6,8];
+function pzRecs(){try{return JSON.parse(localStorage.getItem('pz-rec')||'{}')}catch{return{}}}
+function pzFmt(ms){const s=Math.floor(ms/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function renderPuz(){const sel=$('pzChar');if(!sel)return;
+  const cs=charsSorted().filter(c=>S.imgs.some(m=>m.char===c.id&&m.kind==='b'));const v=sel.value;
+  sel.innerHTML=cs.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('');
+  if([...sel.options].some(o=>o.value===v))sel.value=v;
+  $('pzN').innerHTML=PZN.map(n=>`<button type="button" role="radio" aria-checked="${PZ.n===n}" data-n="${n}">${n*n}조각</button>`).join('');
+  pzPick()}
+function pzPick(){const id=$('pzChar').value;const rec=pzRecs();
+  const L=S.imgs.filter(m=>m.char===id&&m.kind==='b').sort((a,b)=>(a.at||0)-(b.at||0));
+  $('pzPick').innerHTML=L.map(m=>{const r=rec[m.id+'_'+PZ.n];return`<button data-pz="${esc(m.id)}" aria-label="이 그림으로 퍼즐"><img src="${esc(burl(m.asset))}" alt="" loading="lazy">${r?`<span class="rec">🏆 ${r.m}회 · ${pzFmt(r.t)}</span>`:''}</button>`}).join('')||'<p class="mut">B컷이 없어요</p>'}
+$('pzChar').addEventListener('change',pzPick);
+$('pzN').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;PZ.n=+b.dataset.n;$('pzN').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));pzPick()});
+$('pzPick').addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(!b)return;const m=S.imgs.find(x=>x.id===b.dataset.pz);if(m)pzStart(m)});
+function pzSize(){const m=PZ.img,ar=(m.w&&m.h)?m.w/m.h:.75;const maxW=Math.min(($('v-puz').clientWidth||360)-16,640),maxH=Math.max(260,innerHeight*(innerWidth<=860?.58:.68));
+  let w=maxW,h=w/ar;if(h>maxH){h=maxH;w=h*ar}return{w:Math.floor(w),h:Math.floor(h)}}
+function pzStart(m){PZ.img=m;PZ.cols=PZ.rows=PZ.n;const N=PZ.n*PZ.n;
+  let o;do{o=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}}while(o.every((v,i)=>v===i));
+  PZ.ord=o;PZ.moves=0;PZ.sel=-1;PZ.won=false;PZ.t0=0;clearInterval(PZ.tm);PZ.tm=null;
+  $('pzSet').hidden=true;$('pzGame').hidden=false;$('pzDone').hidden=true;pzDraw();pzStat();$('pzGame').scrollIntoView({block:'start'})}
+function pzDraw(){const b=$('pzBoard'),{w,h}=pzSize(),c=PZ.cols,r=PZ.rows,u=burl(PZ.img.asset);
+  b.className='pzboard'+(PZ.won?' won':'');b.style.gridTemplateColumns=`repeat(${c},1fr)`;b.style.width=w+'px';b.style.height=h+'px';
+  b.innerHTML=PZ.ord.map((p,i)=>{const px=p%c,py=Math.floor(p/c),hx=i%c,hy=Math.floor(i/c);
+    const pos=(x,y)=>`${c>1?x*100/(c-1):0}% ${r>1?y*100/(r-1):0}%`;
+    return`<div class="pt" data-i="${i}" style="background-image:url('${u}');background-size:${c*100}% ${r*100}%;background-position:${pos(px,py)};--hp:${pos(hx,hy)}"></div>`}).join('')}
+function pzStat(){$('pzStat').textContent=`이동 ${PZ.moves} · ${pzFmt(PZ.t0?Date.now()-PZ.t0:0)}`}
+let pzAc=null;function pzSnd(f1,f2,d=.1,v=.25){try{pzAc=pzAc||new (window.AudioContext||window.webkitAudioContext)();if(pzAc.state==='suspended')pzAc.resume();const t=pzAc.currentTime,g=pzAc.createGain(),o=pzAc.createOscillator();o.type='sine';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+d*.7);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(pzAc.destination);o.start(t);o.stop(t+d+.02)}catch{}}
+function pzSwap(a,b){if(a===b||PZ.won)return;if(!PZ.t0){PZ.t0=Date.now();PZ.tm=setInterval(pzStat,1000)}
+  [PZ.ord[a],PZ.ord[b]]=[PZ.ord[b],PZ.ord[a]];PZ.moves++;PZ.sel=-1;
+  const done=PZ.ord.every((v,i)=>v===i);if(done){PZ.won=true;clearInterval(PZ.tm)}
+  pzDraw();pzStat();const B=$('pzBoard');for(const i of[a,b])if(PZ.ord[i]===i)B.children[i].classList.add('ok');
+  pzSnd(620,240,.1,.22);if(PZ.ord[a]===a||PZ.ord[b]===b)setTimeout(()=>pzSnd(990,1320,.12,.14),70);
+  if(done)pzWin()}
+function pzWin(){const t=Date.now()-PZ.t0,k=PZ.img.id+'_'+PZ.n,rec=pzRecs(),old=rec[k];const best=!old||t<old.t;
+  if(best){rec[k]={t,m:PZ.moves};try{localStorage.setItem('pz-rec',JSON.stringify(rec))}catch{}}
+  const d=$('pzDone');d.innerHTML=`<b>🎉 완성!</b><br>이동 ${PZ.moves}회 · ${pzFmt(t)}${best&&old?'<br>🏆 최고 기록!':''}`;setTimeout(()=>{d.hidden=false},450);
+  [523,659,784,1047].forEach((f,i)=>setTimeout(()=>pzSnd(f,f*1.01,.35,.18),i*110))}
+/* 끌어서 놓기 + 눌러서 바꾸기 */
+let pzD=null;
+$('pzBoard').addEventListener('pointerdown',e=>{const t=e.target.closest('.pt');if(!t||PZ.won)return;e.preventDefault();
+  const r=t.getBoundingClientRect();pzD={i:+t.dataset.i,x:e.clientX,y:e.clientY,dx:e.clientX-r.left,dy:e.clientY-r.top,w:r.width,h:r.height,el:t,g:null,moved:false};t.setPointerCapture?.(e.pointerId)});
+$('pzBoard').addEventListener('pointermove',e=>{if(!pzD)return;if(!pzD.moved&&Math.hypot(e.clientX-pzD.x,e.clientY-pzD.y)<8)return;
+  if(!pzD.moved){pzD.moved=true;const g=document.createElement('div');g.className='pzghost';const cs=getComputedStyle(pzD.el);g.style.cssText=`width:${pzD.w}px;height:${pzD.h}px;background-image:${cs.backgroundImage};background-size:${cs.backgroundSize};background-position:${cs.backgroundPosition}`;document.body.appendChild(g);pzD.g=g;pzD.el.classList.add('drag')}
+  pzD.g.style.left=(e.clientX-pzD.dx)+'px';pzD.g.style.top=(e.clientY-pzD.dy)+'px'});
+function pzUp(e){if(!pzD)return;const d=pzD;pzD=null;d.g?.remove();d.el.classList.remove('drag');
+  if(d.moved){const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('#pzBoard .pt');if(el)pzSwap(d.i,+el.dataset.i);return}
+  if(PZ.sel<0){PZ.sel=d.i;d.el.classList.add('sel');pzSnd(500,420,.06,.15)}else if(PZ.sel===d.i){PZ.sel=-1;d.el.classList.remove('sel')}else pzSwap(PZ.sel,d.i)}
+$('pzBoard').addEventListener('pointerup',pzUp);$('pzBoard').addEventListener('pointercancel',e=>{if(pzD){pzD.g?.remove();pzD.el.classList.remove('drag');pzD=null}});
+$('pzBack').onclick=()=>{clearInterval(PZ.tm);$('pzGame').hidden=true;$('pzSet').hidden=false;pzPick()};
+$('pzMix').onclick=()=>PZ.img&&pzStart(PZ.img);
+const pzPeek=on=>$('pzBoard').classList.toggle('peek',on);
+$('pzPeek').addEventListener('pointerdown',()=>pzPeek(true));for(const ev of['pointerup','pointerleave','pointercancel'])$('pzPeek').addEventListener(ev,()=>pzPeek(false));
+$('pzPeek').addEventListener('click',e=>e.preventDefault());
+addEventListener('resize',()=>{if(!$('pzGame').hidden&&PZ.img)pzDraw()});
 /* ---------- 카드 뽑기 ---------- */
 let drawing=false;
 $('draw').addEventListener('click',()=>{
@@ -1609,8 +1713,8 @@ route();all();
   const fail=()=>{clearTimeout(timer);note.hidden=false;note.textContent='데이터를 불러오지 못했어요.'};
   const first=new Set();const once=(k,s)=>{if(!s.metadata.fromCache&&!first.has(k)){first.add(k);done()}};
   db.doc('site/profile').onSnapshot(s=>{S.p=s.exists?{...s.data()}:{};renderHero();renderProfile();renderAsk();once('p',s);if(!s.metadata.fromCache)fillForm()},fail);
-  db.collection('chars').onSnapshot(s=>{S.chars=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderProfile();renderChars();renderAdmin();renderVote();renderCal();bdayPopup();once('c',s)},fail);
-  db.collection('imgs').onSnapshot(s=>{S.imgs=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderChars();fillUpMain();renderBday();renderCal();fillNwBd();bdayPopup();renderZz();once('i',s)},fail);
+  db.collection('chars').onSnapshot(s=>{S.chars=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderProfile();renderChars();renderAdmin();renderVote();renderCal();bdayPopup();renderPuz();once('c',s)},fail);
+  db.collection('imgs').onSnapshot(s=>{S.imgs=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderChars();fillUpMain();renderBday();renderCal();fillNwBd();bdayPopup();renderZz();renderPuz();once('i',s)},fail);
   db.collection('qs').onSnapshot(s=>{S.qs=s.docs.map(d=>({id:d.id,...d.data()}));renderHero();renderQA();once('q',s)},fail);
   db.collection('ans').onSnapshot(s=>{S.ansN=s.size;renderHero()},()=>{});
   db.collection('news').onSnapshot(s=>{S.news=s.docs.map(d=>({id:d.id,...d.data()}));renderNews();bdayPopup()},()=>{});
