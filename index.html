@@ -113,9 +113,9 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .jztray .jzth{margin:0;padding:12px 14px 8px;font:700 15px "Gowun Dodum",sans-serif;color:#a8323a;border-bottom:1px dashed rgb(168 50 58/.3)}
 .jztray .jzth span{float:right;color:var(--sub);font-size:13px}
 .jztray .jztin{position:relative;margin:10px 12px 0}
-.jztray{overflow-y:auto}
+.jztray{overflow:hidden}
 .jztray.peek .jp{opacity:.25}
-.jztin .jp{transition:left .25s,top .25s,filter .15s,opacity .2s}
+.jztin .jp{transition:left .3s,top .3s,transform .3s,filter .15s,opacity .2s}
 .jztray .jzth{position:sticky;top:0;background:#fffdf5;z-index:95}
 </style>
 </head>
@@ -1346,22 +1346,23 @@ function jzLayout(){const A=$('jzArea'),n=PZ.n,m=PZ.img,ar=(m.w&&m.h)?m.w/m.h:.7
   $('jzBoard').style.cssText=`left:${bx}px;top:${by}px;width:${W}px;height:${H}px;--im:url('${burl(m.asset)}')`;
   const D=$('jzDone');D.style.left=(bx+W/2)+'px';D.style.top=(by+H/2)+'px';
   document.querySelectorAll('.jp').forEach(e=>e.remove());
-  if(desk){const T=jzTrayBox();jzTrayShow();const tw=T.clientWidth-24,pw=cw+2*pad,ph=ch+2*pad,s=Math.min(1,tw/pw*.98);JZ.ts=s;
-    const sx=Math.max(pw*s*.78,1),sy=ph*s*.8,cols=Math.max(1,Math.floor((tw-pw*s)/sx)+1);
-    Object.assign(JZ,{tcols:cols,tsx:sx,tsy:sy,tw,tpw:pw*s,tph:ph*s});jzPack(true)}else{$('jzTray')&&($('jzTray').hidden=true)}
+  if(desk){jzTrayBox();jzTrayShow();jzPack(true)}else{$('jzTray')&&($('jzTray').hidden=true)}
   const dpr=Math.min(devicePixelRatio||1,2);
   for(const p of JZ.P){const cv=document.createElement('canvas');const w=cw+2*pad,h=ch+2*pad;cv.width=Math.ceil(w*dpr);cv.height=Math.ceil(h*dpr);cv.style.width=w+'px';cv.style.height=h+'px';cv.className='jp';cv.dataset.rc=p.r+','+p.c;
     const g=cv.getContext('2d');g.scale(dpr,dpr);jzPath(g,p);g.save();g.clip();g.drawImage(JZ.img,pad-p.c*cw,pad-p.r*ch,W,H);g.restore();
     jzPath(g,p);g.lineWidth=1.2;g.strokeStyle='rgba(255,255,255,.55)';g.stroke();p.el=cv;cv._p=p;jzPos(p)}
   if(PZ.won)A.classList.add('won')}
-function jzPack(init){if(!JZ.desk)return;const{tcols:cols,tsx:sx,tsy:sy,tw,tpw,tph}=JZ;const L=JZ.P.filter(p=>!p.lk&&!p.free&&p!==jzD?.p);
-  if(init)L.sort((a,b)=>a.k-b.k);else L.sort((a,b)=>(a.ty-b.ty)||(a.tx-b.tx));
-  const off=(tw-((Math.min(cols,L.length)-1)*sx+tpw))/2;L.forEach((p,i)=>{p.tx=(i%cols)*sx+Math.max(0,off);p.ty=Math.floor(i/cols)*sy;if(!init&&p.el&&p.el.parentElement===$('jzTin')){p.el.style.left=p.tx+'px';p.el.style.top=p.ty+'px'}});
-  $('jzTin').style.height=(Math.ceil(L.length/cols)*sy+tph*.3+10)+'px'}
+function jzPack(init){if(!JZ.desk)return;const T=$('jzTray'),I=$('jzTin');if(!T)return;
+  const L=JZ.P.filter(p=>!p.lk&&!p.free&&p!==jzD?.p);if(init)L.sort((a,b)=>a.k-b.k);else L.sort((a,b)=>(a.ty-b.ty)||(a.tx-b.tx));
+  const tw=T.clientWidth-24,th=T.clientHeight-T.querySelector('.jzth').offsetHeight-22,pw=JZ.cw+2*JZ.pad,ph=JZ.ch+2*JZ.pad,ux=pw*.8,uy=ph*.8,N=Math.max(1,L.length);
+  let best={s:0,cols:1};for(let c=1;c<=N;c++){const r=Math.ceil(N/c),sc=Math.min(tw/((c-1)*ux+pw),th/((r-1)*uy+ph),1.2);if(sc>best.s)best={s:sc,cols:c}}
+  const s=best.s,cols=best.cols,rows=Math.ceil(N/cols),gw=((Math.min(cols,N)-1)*ux+pw)*s,gh=((rows-1)*uy+ph)*s,ox=(tw-gw)/2,oy=Math.max(0,(th-gh)/2);JZ.ts=s;
+  L.forEach((p,i)=>{p.tx=ox+(i%cols)*ux*s;p.ty=oy+Math.floor(i/cols)*uy*s;if(p.el&&p.el.parentElement===I){p.el.style.left=p.tx+'px';p.el.style.top=p.ty+'px';p.el.style.transform=`scale(${s})`}});
+  I.style.height=th+'px'}
 function jzPos(p){const e=p.el,A=$('jzArea');e.classList.toggle('lk',p.lk);e.style.position='absolute';e.style.transform='';
   if(p.lk){A.appendChild(e);e.style.left=(JZ.bx+p.c*JZ.cw-JZ.pad)+'px';e.style.top=(JZ.by+p.r*JZ.ch-JZ.pad)+'px';e.style.zIndex=1;return}
   if(p.free){A.appendChild(e);e.style.left=p.free.x*JZ.aw+'px';e.style.top=p.free.y*JZ.ah+'px';e.style.zIndex=p.z||2;return}
-  if(JZ.desk){$('jzTin').appendChild(e);e.style.left=p.tx+'px';e.style.top=p.ty+'px';e.style.transformOrigin='0 0';e.style.transform=JZ.ts<1?`scale(${JZ.ts})`:'';e.style.zIndex=p.z||2;return}
+  if(JZ.desk){$('jzTin').appendChild(e);e.style.left=p.tx+'px';e.style.top=p.ty+'px';e.style.transformOrigin='0 0';e.style.transform=`scale(${JZ.ts||1})`;e.style.zIndex=p.z||2;return}
   const t=JZ.tray,w=JZ.cw+2*JZ.pad,h=JZ.ch+2*JZ.pad;A.appendChild(e);e.style.left=t.x+p.fx*Math.max(0,t.w-w)+'px';e.style.top=t.y+p.fy*Math.max(0,t.h-h)+'px';e.style.zIndex=p.z||2}
 function jzPath(g,p){const{cw,ch,pad}=JZ,n=PZ.n,m=Math.min(cw,ch);
   const sT=p.r?-JZ.H[p.r-1][p.c]:0,sB=p.r<n-1?JZ.H[p.r][p.c]:0,sL=p.c?-JZ.V[p.r][p.c-1]:0,sR=p.c<n-1?JZ.V[p.r][p.c]:0;
