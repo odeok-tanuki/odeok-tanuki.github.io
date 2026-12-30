@@ -95,7 +95,7 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .pzdone{position:absolute;left:50%;bottom:18px;translate:-50% 0;background:#fffdf5;border:2px solid #a8323a;border-radius:14px;padding:12px 18px;text-align:center;font:700 15px/1.5 "Gowun Dodum",sans-serif;color:#3a2a22;box-shadow:0 10px 24px rgb(60 30 20/.3);white-space:nowrap;animation:anin .45s cubic-bezier(.2,1.4,.4,1)}
 .pzdone b{color:#a8323a;font-size:19px}
 .pzhint{font-size:13px;color:var(--sub);text-align:center;margin-top:12px}
-@media(max-width:860px){.bnav a{font-size:12px}.pzpick{grid-template-columns:repeat(3,1fr);gap:8px}.pzbar button{padding:6px 10px;font-size:12.5px}#pzStat{order:-1;flex-basis:100%}}
+@media(max-width:860px){.bnav a{font-size:12px}.pzpick{grid-template-columns:repeat(3,1fr);gap:8px}.pzbar{gap:5px;justify-content:center}.pzbar button{padding:6px 8px;font-size:12px;letter-spacing:-.02em}#pzStat{order:-1;flex-basis:100%}}
 
 .jzarea{position:relative;margin:0 auto;touch-action:pan-y}
 .jzboard{position:absolute;background:#fff;box-shadow:0 0 0 6px #fff,0 10px 24px rgb(60 30 20/.2);background-size:100% 100%;border-radius:2px}
@@ -502,13 +502,12 @@ main>section:not([hidden]){animation:rise .45s ease-out both}
   <div class="pzset" id="pzSet">
     <div class="pzrow"><label for="pzChar">캐챗</label><select id="pzChar"></select><select id="pzWho" aria-label="캐릭터"></select></div>
     <div class="pzrow"><span class="pzl">방식</span><div class="pzn" id="pzMode" role="radiogroup" aria-label="퍼즐 방식"><button type="button" role="radio" aria-checked="true" data-md="j">🧩 일반 퍼즐</button><button type="button" role="radio" aria-checked="false" data-md="s">🔀 자리 바꾸기</button></div></div>
-    <div class="pzrow" id="pzHintRow"><span class="pzl">밑그림</span><div class="pzn" id="pzGh" role="radiogroup" aria-label="판에 깔리는 밑그림"><button type="button" role="radio" aria-checked="true" data-gh="1">반투명하게 보기</button><button type="button" role="radio" aria-checked="false" data-gh="0">안 보기</button></div></div>
     <div class="pzrow"><span class="pzl">퍼즐 개수</span><div class="pzn" id="pzN" role="radiogroup" aria-label="퍼즐 개수"></div></div>
     <p class="pzl" style="margin:16px 0 8px">그림 고르기</p>
     <div class="pzpick" id="pzPick"></div>
   </div>
   <div class="pzgame" id="pzGame" hidden>
-    <div class="pzbar"><button id="pzBack">← 다른 그림</button><span id="pzStat">이동 0 · 0:00</span><button id="pzPeek">원본 보기</button><button id="pzMix">다시 섞기</button></div>
+    <div class="pzbar"><button id="pzBack">← 다른 그림</button><span id="pzStat">이동 0 · 0:00</span><button id="pzPeek">원본 보기</button><button id="pzGh" aria-pressed="true">밑그림 끄기</button><button id="pzMix">다시 섞기</button></div>
     <div class="pzwrap" id="pzWrap"><div class="pzboard" id="pzBoard"></div><div class="pzdone" id="pzDone" hidden></div></div>
     <div class="jzarea" id="jzArea" hidden><div class="jzboard" id="jzBoard"></div><div class="pzdone" id="jzDone" hidden></div></div>
     <p class="pzhint" id="pzHint">조각을 끌어서 놓거나, 두 조각을 차례로 눌러서 자리를 바꿔요</p>
@@ -1297,11 +1296,11 @@ function renderPuz(){const sel=$('pzChar');if(!sel)return;
 function pzPick(){const id=$('pzChar').value;const rec=pzRecs();
   const W=$('pzWho'),wv=W.value,ms=S.imgs.filter(m=>m.char===id&&m.kind==='main'&&S.imgs.some(b=>b.kind==='b'&&b.main===m.id)).sort((a,b)=>(a.at||0)-(b.at||0));
   W.innerHTML='<option value="">전체 캐릭터</option>'+ms.map(m=>`<option value="${esc(m.id)}">${esc(String(m.label||'').trim()||'이름 없음')}</option>`).join('');W.hidden=ms.length<2;W.value=ms.some(m=>m.id===wv)?wv:'';
-  $('pzHintRow').hidden=PZ.md!=='j';
   const L=S.imgs.filter(m=>m.char===id&&m.kind==='b'&&(!W.value||m.main===W.value)).sort((a,b)=>(a.at||0)-(b.at||0));
   $('pzPick').innerHTML=L.map(m=>{const r=rec[m.id+'_'+PZ.n+(PZ.md==='j'?'j':'')];return`<button data-pz="${esc(m.id)}" aria-label="이 그림으로 퍼즐"><img src="${esc(burl(m.asset))}" alt="" loading="lazy">${r?`<span class="rec">🏆 ${PZ.md==='j'?'':r.m+'회 · '}${pzFmt(r.t)}</span>`:''}</button>`}).join('')||'<p class="mut">B컷이 없어요</p>'}
 $('pzChar').addEventListener('change',()=>{$('pzWho').value='';pzPick()});$('pzWho').addEventListener('change',pzPick);
-$('pzGh').addEventListener('click',e=>{const b=e.target.closest('[data-gh]');if(!b)return;PZ.gh=+b.dataset.gh;$('pzGh').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));$('jzArea').classList.toggle('nogh',!PZ.gh)});
+function pzGhSet(){const b=$('pzGh');b.textContent=PZ.gh?'밑그림 끄기':'밑그림 켜기';b.setAttribute('aria-pressed',PZ.gh?'true':'false');b.hidden=PZ.md!=='j';$('jzArea').classList.toggle('nogh',!PZ.gh)}
+$('pzGh').addEventListener('click',()=>{PZ.gh=PZ.gh?0:1;pzGhSet()});
 $('pzMode').addEventListener('click',e=>{const b=e.target.closest('[data-md]');if(!b)return;PZ.md=b.dataset.md;$('pzMode').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));pzPick()});
 $('pzN').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;PZ.n=+b.dataset.n;$('pzN').querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',x===b));pzPick()});
 $('pzPick').addEventListener('click',e=>{const b=e.target.closest('[data-pz]');if(!b)return;const m=S.imgs.find(x=>x.id===b.dataset.pz);if(m)pzStart(m)});
@@ -1310,7 +1309,7 @@ function pzSize(){const m=PZ.img,ar=(m.w&&m.h)?m.w/m.h:.75;const maxW=Math.min((
 function pzStart(m){PZ.img=m;PZ.cols=PZ.rows=PZ.n;const N=PZ.n*PZ.n;
   let o;do{o=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.random()*(i+1)|0;[o[i],o[j]]=[o[j],o[i]]}}while(o.every((v,i)=>v===i));
   PZ.ord=o;PZ.moves=0;PZ.sel=-1;PZ.won=false;PZ.t0=0;clearInterval(PZ.tm);PZ.tm=null;
-  $('pzSet').hidden=true;$('pzGame').hidden=false;$('pzDone').hidden=true;const J=PZ.md==='j';$('pzWrap').hidden=J;$('jzArea').hidden=!J;$('jzDone').hidden=true;$('pzHint').textContent=J?'조각을 끌어서 판 위 제자리에 놓으면 딱 붙어요':'조각을 끌어서 놓거나, 두 조각을 차례로 눌러서 자리를 바꿔요';if(J)jzStart();else pzDraw();pzStat();$('pzGame').scrollIntoView({block:'start'})}
+  $('pzSet').hidden=true;$('pzGame').hidden=false;$('pzDone').hidden=true;const J=PZ.md==='j';$('pzWrap').hidden=J;$('jzArea').hidden=!J;$('jzDone').hidden=true;$('pzHint').textContent=J?'조각을 끌어서 판 위 제자리에 놓으면 딱 붙어요':'조각을 끌어서 놓거나, 두 조각을 차례로 눌러서 자리를 바꿔요';pzGhSet();if(J)jzStart();else pzDraw();pzStat();$('pzGame').scrollIntoView({block:'start'})}
 function pzDraw(){const b=$('pzBoard'),{w,h}=pzSize(),c=PZ.cols,r=PZ.rows,u=burl(PZ.img.asset);
   b.className='pzboard'+(PZ.won?' won':'');b.style.gridTemplateColumns=`repeat(${c},1fr)`;b.style.width=w+'px';b.style.height=h+'px';
   b.innerHTML=PZ.ord.map((p,i)=>{const px=p%c,py=Math.floor(p/c),hx=i%c,hy=Math.floor(i/c);
@@ -1335,7 +1334,7 @@ const jzDesk=()=>innerWidth>860;
 function jzStart(){const n=PZ.n,img=new Image();JZ.img=img;JZ.P=[];
   JZ.H=[...Array(n)].map(()=>[...Array(n)].map(()=>Math.random()<.5?1:-1));JZ.V=[...Array(n)].map(()=>[...Array(n)].map(()=>Math.random()<.5?1:-1));
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)JZ.P.push({r,c,fx:Math.random(),fy:Math.random(),lk:false,z:0,k:Math.random()});
-  $('jzArea').classList.remove('won','peek');$('jzArea').classList.toggle('nogh',!PZ.gh);img.onload=()=>{jzLayout();pzStat()};img.src=burl(PZ.img.asset)}
+  $('jzArea').classList.remove('won','peek');pzGhSet();img.onload=()=>{jzLayout();pzStat()};img.src=burl(PZ.img.asset)}
 /* PC: 왼쪽에 뜨는 조각 상자 */
 function jzTrayBox(){let T=$('jzTray');if(!T){T=document.createElement('div');T.id='jzTray';T.className='jztray';T.innerHTML='<p class="jzth">🧩 조각 상자 <span id="jzLeft"></span></p><div class="jztin" id="jzTin"></div>';document.body.appendChild(T)}return T}
 function jzTrayShow(){const T=$('jzTray');if(!T)return;const on=location.hash==='#puz'&&!$('pzGame').hidden&&PZ.md==='j'&&jzDesk()&&!PZ.won;T.hidden=!on;
