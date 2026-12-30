@@ -103,7 +103,8 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .jzarea.peek .jzboard::before{opacity:.95}
 .jzarea.peek .jp:not(.lk){opacity:.25}
 .jp{position:absolute;touch-action:none;cursor:grab;filter:drop-shadow(0 3px 4px rgb(40 20 10/.35));transition:filter .15s,opacity .2s}
-.jp.dr{cursor:grabbing;filter:drop-shadow(0 10px 14px rgb(40 20 10/.4))}
+.jp.dr{cursor:grabbing;filter:drop-shadow(0 10px 14px rgb(40 20 10/.4));transition:none!important;will-change:transform;pointer-events:none}
+.jp.carry{filter:drop-shadow(0 14px 18px rgb(40 20 10/.45)) brightness(1.04)}
 .jp.lk{cursor:default;filter:none;pointer-events:none}
 .jp.lk.pop{animation:pzok .4s}
 #jzDone{top:50%;bottom:auto;translate:-50% -50%}
@@ -116,6 +117,7 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .jztray .jztin{position:relative;margin:10px 12px 0}
 .jztray{overflow:hidden}
 .jztray.peek .jp{opacity:.25}
+.jztray.many .jp,.jzarea.many .jp:not(.dr){filter:none}
 .jztin .jp{transition:left .3s,top .3s,transform .3s,filter .15s,opacity .2s}
 .jztray .jzth{position:sticky;top:0;background:#fffdf5;z-index:95}
 </style>
@@ -1363,7 +1365,7 @@ function jzPack(init){if(!JZ.desk)return;const T=$('jzTray'),I=$('jzTin');if(!T)
   let best={s:0,cols:1};for(let c=1;c<=N;c++){const r=Math.ceil(N/c),sc=Math.min(tw/((c-1)*ux+pw),th/((r-1)*uy+ph),1.2);if(sc>best.s)best={s:sc,cols:c}}
   const s=best.s,cols=best.cols,rows=Math.ceil(N/cols),gw=((Math.min(cols,N)-1)*ux+pw)*s,gh=((rows-1)*uy+ph)*s,ox=(tw-gw)/2,oy=Math.max(0,(th-gh)/2);JZ.ts=s;
   L.forEach((p,i)=>{p.tx=ox+(i%cols)*ux*s;p.ty=oy+Math.floor(i/cols)*uy*s;if(p.el&&p.el.parentElement===I){p.el.style.left=p.tx+'px';p.el.style.top=p.ty+'px';p.el.style.transform=`scale(${s})`}});
-  I.style.height=th+'px'}
+  I.style.height=th+'px';T.classList.toggle('many',L.length>120);$('jzArea').classList.toggle('many',JZ.P.length>120)}
 function jzPos(p){const e=p.el,A=$('jzArea');e.classList.toggle('lk',p.lk);e.style.position='absolute';e.style.transform='';
   if(p.lk){A.appendChild(e);e.style.left=(JZ.bx+p.c*JZ.cw-JZ.pad)+'px';e.style.top=(JZ.by+p.r*JZ.ch-JZ.pad)+'px';e.style.zIndex=1;return}
   if(p.free){A.appendChild(e);e.style.left=p.free.x*JZ.aw+'px';e.style.top=p.free.y*JZ.ah+'px';e.style.zIndex=p.z||2;return}
@@ -1378,30 +1380,39 @@ function jzPath(g,p){const{cw,ch,pad}=JZ,n=PZ.n,m=Math.min(cw,ch);
 /* 끌기: 들고 있는 동안은 화면에 고정해서 움직이고, 놓을 때 판·상자·빈자리 중 어디인지 정함 */
 let jzD=null;
 function jzHit(el,e){const r=el.getBoundingClientRect(),dpr=el.width/r.width;try{return el.getContext('2d').getImageData(Math.floor((e.clientX-r.left)*dpr),Math.floor((e.clientY-r.top)*dpr),1,1).data[3]}catch{return 255}}
-document.addEventListener('pointerdown',e=>{const el=e.target.closest?.('.jp');if(!el||PZ.won||!el._p||el._p.lk||jzD)return;
+/* 누르고 끌기 + 한 번 눌러서 들고 다니기(다시 누르면 내려놓기) */
+document.addEventListener('pointerdown',e=>{
+  if(jzD&&jzD.carry){e.preventDefault();e.stopPropagation();jzEat=Date.now();jzD.cx=e.clientX;jzD.cy=e.clientY;jzApply();jzDrop(e.clientX,e.clientY);return}
+  const el=e.target.closest?.('.jp');if(!el||PZ.won||!el._p||el._p.lk||jzD)return;
   let tgt=el;if(jzHit(el,e)<10){el.style.pointerEvents='none';const u=document.elementFromPoint(e.clientX,e.clientY)?.closest('.jp');el.style.pointerEvents='';if(!u||u._p.lk)return;tgt=u}
   e.preventDefault();if(!PZ.t0){PZ.t0=Date.now();PZ.tm=setInterval(pzStat,1000)}
   const p=tgt._p,r=tgt.getBoundingClientRect(),s=r.width/(JZ.cw+2*JZ.pad);
   const dx=(e.clientX-r.left)/s,dy=(e.clientY-r.top)/s;
-  document.body.appendChild(tgt);tgt.style.position='fixed';tgt.style.transform='';tgt.style.zIndex=90;tgt.style.left=(e.clientX-dx)+'px';tgt.style.top=(e.clientY-dy)+'px';tgt.classList.add('dr');
-  jzD={p,el:tgt,dx,dy,cx:e.clientX,cy:e.clientY};try{tgt.setPointerCapture(e.pointerId)}catch{}});
-document.addEventListener('pointermove',e=>{if(!jzD)return;jzD.cx=e.clientX;jzD.cy=e.clientY;jzD.el.style.left=(e.clientX-jzD.dx)+'px';jzD.el.style.top=(e.clientY-jzD.dy)+'px';jzAuto()});
+  document.body.appendChild(tgt);Object.assign(tgt.style,{position:'fixed',left:'0px',top:'0px',zIndex:90});tgt.classList.add('dr');
+  jzD={p,el:tgt,dx,dy,cx:e.clientX,cy:e.clientY,sx:e.clientX,sy:e.clientY,moved:false,carry:false};jzApply();pzSnd(560,420,.05,.1)});
+let jzEat=0;document.addEventListener('click',e=>{if(Date.now()-jzEat<600){e.preventDefault();e.stopPropagation()}},true);
+function jzApply(){if(!jzD)return;jzD.el.style.transform=`translate3d(${jzD.cx-jzD.dx}px,${jzD.cy-jzD.dy}px,0)`}
+function jzReq(){if(jzReq.r)return;jzReq.r=requestAnimationFrame(()=>{jzReq.r=0;jzApply()})}
+document.addEventListener('pointermove',e=>{if(!jzD)return;jzD.cx=e.clientX;jzD.cy=e.clientY;if(!jzD.moved&&Math.hypot(e.clientX-jzD.sx,e.clientY-jzD.sy)>6)jzD.moved=true;jzReq();if(jzD.moved||jzD.carry)jzAuto()},{passive:true});
+document.addEventListener('pointerup',e=>{if(!jzD||jzD.carry)return;if(!jzD.moved){jzD.carry=true;jzD.el.classList.add('carry');return}jzDrop(e.clientX,e.clientY)});
+document.addEventListener('pointercancel',()=>{if(jzD&&!jzD.carry)jzDrop(jzD.cx,jzD.cy)});
+addEventListener('keydown',e=>{if(e.key==='Escape'&&jzD){const p=jzD.p;jzD.el.classList.remove('dr','carry');jzD=null;jzPos(p);jzPack();jzPos(p)}});
 function jzScroller(){const pg=$('page');return pg&&pg.scrollHeight>pg.clientHeight+4&&getComputedStyle(pg).overflowY!=='visible'?pg:null}
 function jzAuto(){if(jzAuto.r)return;const step=()=>{jzAuto.r=0;if(!jzD)return;const y=jzD.cy,sc=jzScroller(),R=sc?sc.getBoundingClientRect():{top:0,bottom:innerHeight},ed=70;
   if(JZ.desk&&jzD.cx<document.querySelector('.spine').getBoundingClientRect().right)return;
   let v=0;if(y<R.top+ed)v=-Math.ceil((R.top+ed-y)/6);else if(y>R.bottom-ed-(JZ.desk?0:60))v=Math.ceil((y-(R.bottom-ed-(JZ.desk?0:60)))/6);
   if(v){sc?sc.scrollTop+=v:scrollBy(0,v);jzAuto.r=requestAnimationFrame(step)}};jzAuto.r=requestAnimationFrame(step)}
-function jzUp(e){if(!jzD)return;const{p,el}=jzD;jzD=null;el.classList.remove('dr');
-  const x=parseFloat(el.style.left),y=parseFloat(el.style.top),A=$('jzArea').getBoundingClientRect(),B=$('jzBoard').getBoundingClientRect();
+function jzDrop(ex,ey){if(!jzD)return;const{p,el}=jzD;const x=jzD.cx-jzD.dx,y=jzD.cy-jzD.dy;jzD=null;el.classList.remove('dr','carry');
+  const A=$('jzArea').getBoundingClientRect(),B=$('jzBoard').getBoundingClientRect();
   const tx=B.left+p.c*JZ.cw-JZ.pad,ty=B.top+p.r*JZ.ch-JZ.pad,th=Math.max(12,Math.min(JZ.cw,JZ.ch)*.32);
   if(Math.hypot(x-tx,y-ty)<th){p.lk=true;p.free=null;jzPos(p);el.classList.add('pop');pzSnd(990,1320,.12,.16);jzPack();jzTrayShow();
     if(JZ.P.every(q=>q.lk)){PZ.won=true;clearInterval(PZ.tm);$('jzArea').classList.add('won');jzTrayShow();pzStat();pzWin()}else pzStat();return}
-  p.z=++JZ.z;const T=$('jzTray'),inT=JZ.desk&&T&&!T.hidden&&(()=>{const r=T.getBoundingClientRect();return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom})();
+  p.z=++JZ.z;const T=$('jzTray'),inT=JZ.desk&&T&&!T.hidden&&(()=>{const r=T.getBoundingClientRect();return ex>=r.left&&ex<=r.right&&ey>=r.top&&ey<=r.bottom})();
   if(inT){const I=$('jzTin').getBoundingClientRect();p.free=null;p.tx=Math.max(0,x-I.left);p.ty=Math.max(0,y-I.top)}
-  else if(e.clientX>=A.left&&e.clientX<=A.right&&e.clientY>=A.top&&e.clientY<=A.bottom){p.free={x:(x-A.left)/JZ.aw,y:(y-A.top)/JZ.ah}}
+  else if(ex>=A.left&&ex<=A.right&&ey>=A.top&&ey<=A.bottom){p.free={x:(x-A.left)/JZ.aw,y:(y-A.top)/JZ.ah}}
   else if(!JZ.desk){p.free={x:Math.min(1,Math.max(0,(x-A.left)/JZ.aw)),y:Math.min(1,Math.max(0,(y-A.top)/JZ.ah))}}
   jzPos(p);jzPack();jzPos(p);jzTrayShow();pzSnd(520,300,.07,.12)}
-document.addEventListener('pointerup',jzUp);document.addEventListener('pointercancel',jzUp);
+
 addEventListener('resize',jzTrayShow);
 /* 끌어서 놓기 + 눌러서 바꾸기 */
 let pzD=null;
