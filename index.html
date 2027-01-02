@@ -157,6 +157,11 @@ label{display:block;font-weight:500;font-size:14px;margin:16px 0 6px}
 .sks small{font-weight:700;color:#a8323a}
 .sks .fav{width:52px;height:52px}
 .skempty{display:grid!important;place-items:center;background:#eee5d6;color:var(--sub);font-size:11px;box-shadow:0 0 0 2px #d8cbb5!important}
+
+.mc .ph2{position:relative}
+.mc .nwk{top:8px;right:8px;rotate:8deg;font-size:14px;padding:5px 8px 4px}
+.svg button{position:relative}
+.nwi{position:absolute;top:8px;left:8px;z-index:2;background:#b3202c;color:#fffaf0;font:700 14px/1 Caveat,cursive;font-style:normal;letter-spacing:.06em;padding:5px 8px 4px;border-radius:999px;box-shadow:0 2px 6px rgb(60 30 20/.3),0 0 0 2px #fffaf0;rotate:-6deg}
 </style>
 </head>
 <body data-v="profile">
@@ -1275,8 +1280,8 @@ function renderChars(){
   $('cNo').textContent='No.'+String(charsSorted().indexOf(one)+1).padStart(2,'0');
   setImg($('cCover'),one.cover||mains[0]?.asset,'♥');
   $('cCount').textContent=nb?`메인 ${mains.length}장 · B컷 ${nb}장`:`이미지 ${mains.length}장`;crumbs(one.name);
-  S.mcards=mains.map((m,i)=>{const bs=bOf(m.id).length;const lab=[m.emoji,m.label].filter(Boolean).join(' ');
-    return`<button class="mc${m.w&&m.h&&m.w/m.h>1.5?' wide':''}" style="animation-delay:${Math.min(i,10)*60}ms" data-m="${esc(m.id)}" aria-label="${esc(lab||('메인 '+(i+1)))}${bs?' B컷 보기':' 크게 보기'}"><span class="ph2"><img src="${esc(burl(m.asset))}" alt="" loading="lazy" ${m.w?`width="${m.w}" height="${m.h}"`:''}></span><span class="cap"><span class="cnw"><span class="cn">${lab?`<b>${esc(lab)}</b>`:`<b>No.${i+1}</b>`}${S.edit?`<span class="ed" data-ed="${esc(m.id)}" role="button" tabindex="0" aria-label="이름 수정">✎</span>`:''}</span>${m.bday?`<span class="bd${isBday(m.bday)?' today':''}">🎂 ${esc(bdTxt(m.bday))}</span>`:''}</span>${bs?`<span class="bc">B컷 ${bs}장 보기</span>`:`<span class="bc g">크게 보기</span>`}${pfHtml(m)}</span></button>`}).map((h,i)=>({h,m:mains[i]}));
+  S.mcards=mains.map((m,i)=>{const bs=bOf(m.id).length,nk=bOf(m.id).filter(isNewImg).length+(isNewImg(m)?1:0);const lab=[m.emoji,m.label].filter(Boolean).join(' ');
+    return`<button class="mc${m.w&&m.h&&m.w/m.h>1.5?' wide':''}" style="animation-delay:${Math.min(i,10)*60}ms" data-m="${esc(m.id)}" aria-label="${esc(lab||('메인 '+(i+1)))}${bs?' B컷 보기':' 크게 보기'}"><span class="ph2"><img src="${esc(burl(m.asset))}" alt="" loading="lazy" ${m.w?`width="${m.w}" height="${m.h}"`:''}>${nk?`<span class="newb nwk" aria-label="새 이미지 ${nk}장">NEW ${nk}</span>`:''}</span><span class="cap"><span class="cnw"><span class="cn">${lab?`<b>${esc(lab)}</b>`:`<b>No.${i+1}</b>`}${S.edit?`<span class="ed" data-ed="${esc(m.id)}" role="button" tabindex="0" aria-label="이름 수정">✎</span>`:''}</span>${m.bday?`<span class="bd${isBday(m.bday)?' today':''}">🎂 ${esc(bdTxt(m.bday))}</span>`:''}</span>${bs?`<span class="bc">B컷 ${bs}장 보기</span>`:`<span class="bc g">크게 보기</span>`}${pfHtml(m)}</span></button>`}).map((h,i)=>({h,m:mains[i]}));
   if(mains.length)layoutMains(true);else $('cPics').innerHTML='<div class="empty">아직 이미지가 없어요.</div>';
 }
 function renderQA(){
@@ -1556,6 +1561,7 @@ $('skPk').addEventListener('click',async e=>{if(e.target.id==='skPk'){$('skPk').
   if(adj){const m=S.imgs.find(x=>x.id===adj.dataset.adj);skSlot=adj.dataset.f;skFmod(m,m[skSlot]);return}
   if(im){const b=S.imgs.find(x=>x.id===im.dataset.img),m=S.imgs.find(x=>x.id===skPkMain);skFmod(m,{a:b.asset,w:b.w||1,h:b.h||1,z:1.6,x:50,y:22});skPkMain=null;skAdmRender()}});
 function skFmod(m,sk){fMode='sk';fSk={...sk};fId=m.id;$('fImg').src=burl(sk.a);$('fmH').textContent=String(m.label||'').trim()+(skSlot==='sk0'?' 기본 이미지 위치':' 큰 공 위치');fSet(sk.z??1.6,sk.x??50,sk.y??22);$('fmod').hidden=false}
+const isNewImg=x=>(x.at||0)>Date.now()-7*864e5;
 /* ---------- 카드 뽑기 ---------- */
 let drawing=false;
 $('draw').addEventListener('click',()=>{
@@ -1592,8 +1598,8 @@ $('cPics').addEventListener('click',e=>{const ed=e.target.closest('[data-ed]');i
 $('cPics').addEventListener('keydown',e=>{const ed=e.target.closest('[data-ed]');if(ed&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();edOpen(ed.dataset.ed)}},true);
 $('cPics').addEventListener('click',e=>{const b=e.target.closest('button[data-m]');if(!b)return;const mains=mainsOf(S.cur);const i=mains.findIndex(m=>m.id===b.dataset.m);const m=mains[i];if(!m)return;const bs=bOf(m.id);
   if(!bs.length)return lbOpen(mains,i);
-  const isW=x=>x.w&&x.h?x.w>x.h:false;const all=[m,...bs];S.sv=[...all.filter(isW),...all.filter(x=>!isW(x))];const nW=all.filter(isW).length;$('svT').textContent=[m.emoji,m.label].filter(Boolean).join(' ')||'B컷';$('svN').textContent=`메인 1장 · B컷 ${bs.length}장`;
-  const card=(x,k)=>`<button data-k="${k}" class="${x===m?'first':''}" style="animation-delay:${Math.min(k,14)*40}ms" aria-label="${x===m?'메인':'B컷'} 크게 보기"><img src="${esc(burl(x.asset))}" alt="" loading="lazy" ${x.w?`width="${x.w}" height="${x.h}"`:''}>${x===m?'<span>MAIN</span>':''}</button>`;
+  const isW=x=>x.w&&x.h?x.w>x.h:false;const all=[m,...bs],nf=L=>[...L.filter(isNewImg),...L.filter(x=>!isNewImg(x))];S.sv=[...nf(all.filter(isW)),...nf(all.filter(x=>!isW(x)))];const nW=all.filter(isW).length;$('svT').textContent=[m.emoji,m.label].filter(Boolean).join(' ')||'B컷';$('svN').textContent=`메인 1장 · B컷 ${bs.length}장`;
+  const card=(x,k)=>`<button data-k="${k}" class="${x===m?'first':''}" style="animation-delay:${Math.min(k,14)*40}ms" aria-label="${x===m?'메인':'B컷'} 크게 보기"><img src="${esc(burl(x.asset))}" alt="" loading="lazy" ${x.w?`width="${x.w}" height="${x.h}"`:''}>${x===m?'<span>MAIN</span>':''}${isNewImg(x)?'<i class="nwi">NEW</i>':''}</button>`;
   $('svG').innerHTML=[[0,nW,'w'],[nW,S.sv.length,'t']].filter(([a,b])=>b>a).map(([a,b,c])=>`<div class="svgrp ${c}">${S.sv.slice(a,b).map((x,i)=>card(x,a+i)).join('')}</div>`).join('');
   $('sv').hidden=false;$('svG').scrollTop=0;$('sv').querySelector('.svb').scrollTop=0;$('svX').focus()});
 $('svG').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b)lbOpen(S.sv,+b.dataset.k)});
